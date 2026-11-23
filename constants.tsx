@@ -350,10 +350,10 @@ export const EXPERIENCES: Experience[] = [
     role: 'Quản trị kinh doanh - Marketing', 
     company: 'Banking University HCMC', 
     period: '2019 - 2023', 
-    description: 'Digital Marketing (HUB), khóa luận tốt nghiệp loại Giỏi về Data Software tại Đại học Mở TP.HCM, và học thêm các khóa học lập trình Fullstack tại Fullstack.edu.vn - F8.', 
+    description: 'Digital Marketing (HUB), phát triển các Developer Projects (2019 – 2022): Supercar Universe 3D Website & Remember Library, và hoàn thành lộ trình lập trình Fullstack Web tại Fullstack.edu.vn (F8).',
     highlights: [
       'Chuyên ngành Quản trị kinh doanh – Digital Marketing (HUB).',
-      'Khóa luận tốt nghiệp loại Giỏi — Data Software (Đại học Mở TP.HCM).',
+      'Developer Projects (2019 – 2022): Supercar Universe 3D Website & Remember Library.',
       'Hoàn thành lộ trình lập trình Fullstack Web tại Fullstack.edu.vn (F8).',
     ],
     type: 'education' 
