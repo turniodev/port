@@ -21,6 +21,7 @@ import {
   DOMATION_V2_CAPI_SHOWCASE,
   ERP_GALLERY,
   ERP_16_EXTRA,
+  IDEAS_REAL_USAGE_PHOTOS,
   DOMATION_AUTO_FEATURES,
   DOMATION_CRM_IMAGES,
   DOMATION_META_REPORT_IMAGES,
@@ -48,7 +49,8 @@ const LIVE_PORTALS = [
 ];
 
 const ERP_FILTER_TABS = [
-  { id: 'all', label: 'Tất Cả (16)' },
+  { id: 'all', label: 'Tất Cả (22)' },
+  { id: 'Thực tế tại IDEAS', label: 'Thực Tế Tại IDEAS (6)' },
   { id: 'Vận hành & Lead', label: 'Vận Hành & Lead' },
   { id: 'CRM & Khách hàng', label: 'CRM & Khách Hàng' },
   { id: 'Nhân sự & Chấm công', label: 'GPS AI & Chấm Công' },
@@ -77,7 +79,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
     null
   );
 
-  const allErpSlides = useMemo(() => [...ERP_GALLERY, ERP_16_EXTRA], []);
+  const allErpSlides = useMemo(() => [...ERP_GALLERY, ERP_16_EXTRA, ...IDEAS_REAL_USAGE_PHOTOS], []);
   const filteredErp = useMemo(() => {
     if (erpCat === 'all') return allErpSlides;
     return allErpSlides.filter((item) => item.category === erpCat);
@@ -417,7 +419,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {[
-                { id: 'erp', label: '01 ERP 5.0 (16 Ảnh)' },
+                { id: 'erp', label: '01 ERP 5.0 (22 Ảnh)' },
                 { id: 'autoflow', label: '02 AutoFlow & AI (9)' },
                 { id: 'meta-report', label: '03 Meta Ad Report' },
                 { id: 'crm', label: '04 CRM 4.0 (10)' },

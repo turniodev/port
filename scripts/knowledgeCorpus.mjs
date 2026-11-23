@@ -6,12 +6,22 @@ export const KNOWLEDGE_CORPUS = [
   {
     id: 'profile-identity-contact',
     category: 'Hồ Sơ Cá Nhân & Liên Hệ',
-    title: 'Huỳnh Trọng Phúc (TURNIO / Turnio DEV) — Hồ sơ & Liên hệ',
+    title: 'Huỳnh Trọng Phúc (TurnioDEV / TURNIO) — Founder & CEO DOMATION, Chuyên Gia AI Automation & Digital Marketing',
     sectionId: 'hero',
     image: '/me.webp',
     url: 'https://www.linkedin.com/in/turnio-dev/',
-    urlLabel: 'LinkedIn Turnio DEV',
-    content: `Huỳnh Trọng Phúc (nghệ danh chuyên môn: TURNIO / Turnio DEV) là Fullstack Developer, Systems Architect & AI Automation Specialist, đồng thời là CEO & Founder của DOMARKETING (DOMATION). Anh sở hữu hơn 4 năm kinh nghiệm thực chiến (trừ thời gian đi học) giao thoa giữa Software Engineering, Hạ tầng Dữ liệu & AI Automation, và Performance Growth Marketing. Thống kê năng lực thực chiến: đã kiến trúc và bàn giao 35+ App, Web & AI Systems vận hành thực tế, đồng hành cùng 30+ doanh nghiệp đối tác (F&B, Bất động sản, Giáo dục, Nha khoa, Print-on-Demand, Bán lẻ, An ninh, Công nghệ), xử lý hơn 150,000+ leads thực tế, trực tiếp điều hành ngân sách quảng cáo đỉnh điểm 500 triệu VNĐ/tháng với mức ROAS bình quân toàn hệ thống 4.8x. Thông tin liên hệ hợp tác & tư vấn kiến trúc hệ thống: Email turniodev@gmail.com, LinkedIn https://www.linkedin.com/in/turnio-dev/, Portfolio chính thức https://portfo-turnio.vercel.app/.`,
+    urlLabel: 'LinkedIn TurnioDEV',
+    content: `Huỳnh Trọng Phúc (nghệ danh chuyên môn: TurnioDEV / Turnio DEV / TURNIO) là Founder & CEO Công Ty TNHH DOMATION Việt Nam (https://domation.net/), Chuyên Gia AI Automation, Chuyên Gia Digital Marketing & MarTech và Kiến Trúc Sư Hệ Thống Fullstack trực tiếp tham gia xây dựng hệ thống doanh nghiệp từ A–Z. Anh sở hữu hơn 4 năm kinh nghiệm thực chiến (trừ thời gian đi học) giao thoa giữa Software Engineering từ A–Z, Hạ tầng Dữ liệu & AI Automation, và Performance Digital Marketing. Thống kê năng lực thực chiến: đã kiến trúc và bàn giao 35+ App, Web 3D, CRM/ERP & AI Systems vận hành thực tế, đồng hành cùng 30+ doanh nghiệp đối tác (F&B, Bất động sản, Giáo dục, Nha khoa, Print-on-Demand, Bán lẻ, An ninh, Công nghệ), xử lý hơn 150,000+ leads thực tế, trực tiếp điều hành ngân sách quảng cáo đỉnh điểm 500 triệu VNĐ/tháng với mức ROAS bình quân 4.8x (đỉnh 8.2x). Thông tin liên hệ hợp tác & tư vấn kiến trúc hệ thống A–Z: Email turniodev@gmail.com, Zalo 0378.859.736 (https://zalo.me/0378859736), LinkedIn https://www.linkedin.com/in/turnio-dev/, GitHub https://github.com/DEV-trongphuc, Portfolio chính thức https://portfo-turnio.vercel.app/, Hệ sinh thái DOMATION https://domation.net/portfolio.`,
+  },
+  {
+    id: 'founder-ceo-domation-az-digital-marketing-authority',
+    category: 'Founder & CEO DOMATION • Xây Hệ Thống A–Z & Digital Marketing',
+    title: 'Kinh Nghiệm Xây Dựng Hệ Thống Từ A–Z, Chuyên Gia AI Automation & Digital Marketing (DOMATION)',
+    sectionId: 'domarketing',
+    image: '/assets/domation/erp_16.webp',
+    url: 'https://domation.net/portfolio',
+    urlLabel: 'Portfolio Dự Án DOMATION',
+    content: `Trong vai trò Founder & CEO DOMATION (https://domation.net/), Huỳnh Trọng Phúc (TurnioDEV) trực tiếp dẫn dắt và xây dựng trọn gói hệ thống doanh nghiệp từ A–Z — kết hợp tư duy của một Chuyên Gia Digital Marketing thực chiến (Meta Ads, Google Ads, Server-Side Tracking, Meta CAPI SHA-256, SEO/GEO 100 điểm, tác giả sách "Facebook Ads: AI Chạy Không Được" 154 trang) với kỹ nghệ Fullstack & AI Automation (PostgreSQL FORCE RLS, Node.js/NestJS, React 19, Three.js 3D, ONNX Computer Vision, Multi-Agent RAG 80 tools). Hệ sinh thái DOMATION (https://domation.net/) hiện có 18 phân hệ (AutoData Chia Lead tức thì, DomMeta BI, CRM 360° MISA, Marketing Automation Flow IF/ELSE, ERP 5.0 12 phân hệ) cùng Thư viện Blog 222+ bài nghiên cứu chuyên sâu tại https://domation.net/boost: bao gồm 72+ báo cáo nỗi đau doanh nghiệp, dữ liệu AI & bảo mật OWASP LLM 2026, Audit 52 Open-Source GitHub Repositories (Aider, Cline, OpenHands, anomalyco/opencode, Firecrawl, RAGFlow, Docling, Qdrant, LiteLLM, vLLM, Presidio, Promptfoo, Supabase...), và 22 bài phân tích ngang hạng cân Gemini 4 Argon / 3.8 Flash / Claude Fable 5.2 / Opus 5.5 / Sonnet 5.5 / GPT-5.3-Codex / GPT-5.6 & MCP Skills (kèm bài chân dung #75 và Blueprint xây dựng hệ thống A–Z #76).`,
   },
   {
     id: 'profile-philosophy-data-leak',
@@ -28,7 +38,7 @@ export const KNOWLEDGE_CORPUS = [
     sectionId: 'experience',
     image: '/me.webp',
     content: `Sự nghiệp của Huỳnh Trọng Phúc phát triển qua 4 kỷ nguyên rõ nét:
-- Giai đoạn 01 (2019–2022) Technical Foundation & Performance Execution: Học Quản trị Kinh doanh - Marketing tại Đại học Ngân hàng TP.HCM (BUH) song song tự học Fullstack tại F8 và hoàn thành 8 chứng chỉ quốc tế/chuyên môn; trực tiếp điều hành >1.2 tỷ VNĐ ngân sách Performance Ads cho chuỗi F&B; bàn giao hợp đồng 136.4M VNĐ cho VITRAC; xuất bản sách 154 trang "Facebook Ads: AI Chạy Không Được". Tại Le Gia ICT (2022–2023), triển khai hệ thống PBN, Technical SEO và Performance Ads.
+- Giai đoạn 01 (2019–2022) Technical Foundation & Performance Execution: Học Quản trị Kinh doanh - Marketing tại Đại học Ngân hàng TP.HCM (BUH), thực hiện Khóa luận tốt nghiệp loại Giỏi về Data Software tại Đại học Mở TP.HCM, song song tự học Fullstack tại F8 và hoàn thành 8 chứng chỉ quốc tế/chuyên môn; trực tiếp điều hành >1.2 tỷ VNĐ ngân sách Performance Ads cho chuỗi F&B; bàn giao hợp đồng 136.4M VNĐ cho VITRAC; xuất bản sách 154 trang "Facebook Ads: AI Chạy Không Được". Tại Le Gia ICT (2022–2023), triển khai hệ thống PBN, Technical SEO và Performance Ads.
 - Giai đoạn 02 (2023–2024) MarTech Architecture & Router Development: Là Digital Marketing & Fullstack Developer tại Viện IDEAS, xây dựng Router DOMATION DATA chia lead < 5s, triển khai GTM Server-Side trên Cloudflare Workers (+30% độ chính xác), giúp IDEAS tăng +300% tuyển sinh MBA và mở rộng chuỗi Phúc Lộc Thọ 20+ cửa hàng (ROAS x5+).
 - Giai đoạn 03 (2025–2026) CEO & Tổng thầu Hệ sinh thái: Sáng lập DOMATION (buồng lái 11 ứng dụng, Enterprise ERP 5.0 12 phân hệ), kiến trúc sư Fullstack nền tảng AI POD Studio INKICA (ai.inkica.com), tổng thầu số hóa 7 trụ cột dự án EcoLife Signature (Capital House) đạt đỉnh ROAS 8.2x, kiến trúc hệ thống ERP/CRM 100 thực thể cho RichLand (crm.richland.city).
 - Giai đoạn 04 (2026+) Chiến lược B2B SaaS & Autonomous Agentic AI: Thương mại hóa đa ngành các nền tảng SaaS & mạng lưới AI Agents tự trị.`,
@@ -41,7 +51,7 @@ export const KNOWLEDGE_CORPUS = [
     image: '/me.webp',
     url: 'https://www.freecodecamp.org/certification/trongphuc3105/front-end-development-libraries',
     urlLabel: 'FreeCodeCamp Certification',
-    content: `Về nền tảng học vấn, Huỳnh Trọng Phúc tốt nghiệp chuyên ngành Quản trị Kinh doanh - Marketing tại Đại học Ngân hàng TP.HCM (Banking University HCMC, 2019–2023) và học chuyên sâu lập trình Fullstack tại Fullstack.edu.vn (F8). Anh sở hữu 8 chứng chỉ chuyên môn được xác thực công khai: (1) FreeCodeCamp Front End Development Libraries (2021), (2) FreeCodeCamp Responsive Web Design (2021), (3) F8 HTML/CSS (2021), (4) F8 JavaScript Basic (2021), (5) F8 JavaScript Advanced (2022), (6) F8 ReactJS (2022), (7) TOP CV SEO Specialist (2023), và (8) TOP CV JavaScript Top 20% Percentile (2023). Sự kết hợp bài bản giữa nền tảng tài chính-marketing đại học và kỹ nghệ phần mềm giúp anh thiết kế được các hệ thống chạm đúng bài toán doanh thu thực tế.`,
+    content: `Về nền tảng học vấn, Huỳnh Trọng Phúc tốt nghiệp chuyên ngành Quản trị Kinh doanh - Marketing tại Đại học Ngân hàng TP.HCM (Banking University HCMC, 2019–2023), đạt Khóa luận tốt nghiệp loại Giỏi chuyên đề Data Software tại Đại học Mở TP.HCM, và học chuyên sâu lập trình Fullstack tại Fullstack.edu.vn (F8). Anh sở hữu 8 chứng chỉ chuyên môn được xác thực công khai: (1) FreeCodeCamp Front End Development Libraries (2021), (2) FreeCodeCamp Responsive Web Design (2021), (3) F8 HTML/CSS (2021), (4) F8 JavaScript Basic (2021), (5) F8 JavaScript Advanced (2022), (6) F8 ReactJS (2022), (7) TOP CV SEO Specialist (2023), và (8) TOP CV JavaScript Top 20% Percentile (2023). Sự kết hợp bài bản giữa nền tảng tài chính-marketing đại học và kỹ nghệ phần mềm giúp anh thiết kế được các hệ thống chạm đúng bài toán doanh thu thực tế.`,
   },
   {
     id: 'tech-stack-full-capabilities',

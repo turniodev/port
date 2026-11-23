@@ -51,4 +51,5 @@ export interface OutsourceHighlight {
   logos?: { src: string; link?: string }[]; // Optional array of brand logos with links
   logo?: string; // Brand logo
   link?: string; // Landing page link for case study
+  gallery?: { src: string; title: string; tag: string; caption: string }[];
 }

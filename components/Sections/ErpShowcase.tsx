@@ -4,6 +4,7 @@ import {
   Bot,
   Brain,
   Building2,
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -17,16 +18,27 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { ERP_16_EXTRA, ERP_GALLERY, ERP_MODULES, ErpGalleryItem } from '../../constants';
+import {
+  ERP_16_EXTRA,
+  ERP_GALLERY,
+  ERP_MODULES,
+  ErpGalleryItem,
+  IDEAS_REAL_USAGE_PHOTOS,
+} from '../../constants';
 import Modal from '../UI/Modal';
 import ResponsiveSlideDeck from '../UI/ResponsiveSlideDeck';
 import logoIdeas from '../../imgs/logo_ideas.webp';
 import partnerRichland from '../../imgs/partner_richland.webp';
 
-const ALL_ERP_SCREENS: ErpGalleryItem[] = [...ERP_GALLERY, ERP_16_EXTRA];
+const ALL_ERP_SCREENS: ErpGalleryItem[] = [
+  ...ERP_GALLERY,
+  ERP_16_EXTRA,
+  ...IDEAS_REAL_USAGE_PHOTOS,
+];
 
 const CATEGORIES = [
   'Tất cả',
+  'Thực tế tại IDEAS',
   'Vận hành & Lead',
   'CRM & Khách hàng',
   'Nhân sự & Chấm công',
@@ -149,31 +161,44 @@ const ErpShowcase: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
-            <a
-              href="https://ideas.edu.vn/mba"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-[#1E40FF]/35 transition-all group"
-            >
-              <div className="h-9 px-2 rounded-xl bg-white border border-slate-100 flex items-center justify-center overflow-hidden">
-                <img
-                  src="https://ideas.edu.vn/wp-content/uploads/2026/06/Logo_IDEAS_Slg-optimized.webp"
-                  alt="Viện Quản Trị & Kinh Doanh IDEAS"
-                  loading="lazy"
-                  decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.src = logoIdeas;
-                  }}
-                  className="h-7 w-auto object-contain"
-                />
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-slate-900 group-hover:text-[#1E40FF] transition-colors">
-                  IDEAS Institute
+            <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#1E40FF]/35 transition-all">
+              <a
+                href="https://ideas.edu.vn/mba"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3.5 px-2.5 py-1 rounded-xl hover:bg-blue-50/70 transition-all group"
+              >
+                <div className="h-9 px-2 rounded-xl bg-white border border-slate-100 flex items-center justify-center overflow-hidden">
+                  <img
+                    src="https://ideas.edu.vn/wp-content/uploads/2026/06/Logo_IDEAS_Slg-optimized.webp"
+                    alt="Viện Quản Trị & Kinh Doanh IDEAS"
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = logoIdeas;
+                    }}
+                    className="h-7 w-auto object-contain"
+                  />
                 </div>
-                <div className="text-[11px] text-slate-500">ERP Đào Tạo MBA &amp; Vận Hành</div>
-              </div>
-            </a>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900 group-hover:text-[#1E40FF] transition-colors">
+                    IDEAS Institute
+                  </div>
+                  <div className="text-[11px] text-slate-500">ERP Đào Tạo MBA &amp; Vận Hành</div>
+                </div>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  handleSelectCategory('Thực tế tại IDEAS');
+                  document.getElementById('ideas-real-usage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-[#1E40FF] text-[#1E40FF] hover:text-white border border-blue-200/80 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Camera size={12} />
+                <span>Xem 6 Ảnh Thực Tế</span>
+              </button>
+            </div>
 
             <div className="flex items-center gap-3.5 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200">
               <div className="h-9 px-2 rounded-xl bg-white border border-slate-100 flex items-center justify-center overflow-hidden">
@@ -299,8 +324,9 @@ const ErpShowcase: React.FC = () => {
                         alt={screen.title}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover"
-                      
+                        className={`w-full h-full object-cover ${
+                          screen.objectPosition === 'center' ? 'object-center' : 'object-top'
+                        }`}
                       />
                     </button>
                   );
@@ -404,6 +430,85 @@ const ErpShowcase: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* REAL-WORLD USAGE AT IDEAS OFFICE (6 PHOTOS) */}
+        <div id="ideas-real-usage" className="mt-10 pt-10 border-t border-slate-200/80 scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[#1E40FF] text-[10.5px] font-bold uppercase tracking-[0.16em] mb-2">
+                <Camera size={12} />
+                <span>Triển Khai Production Thực Tế • Viện IDEAS</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                Hình Ảnh Sử Dụng Thực Tế —{' '}
+                <span className="font-editorial text-gradient-inkica">
+                  Tại Văn Phòng IDEAS (6 Ảnh)
+                </span>
+              </h3>
+            </div>
+            <span className="text-xs font-semibold text-slate-500">
+              Nhân sự IDEAS vận hành hằng ngày trên myerp.ideas.edu.vn &amp; App Di động
+            </span>
+          </div>
+
+          <ResponsiveSlideDeck
+            items={IDEAS_REAL_USAGE_PHOTOS}
+            keyExtractor={(photo) => photo.id}
+            desktopMode="grid"
+            desktopGridClass="lg:grid-cols-3"
+            mobilePerPage={1}
+            tabletPerPage={2}
+            gapClass="gap-5"
+            ariaLabel="Hình ảnh sử dụng thực tế hệ thống tại Viện IDEAS"
+            renderItem={(photo) => (
+              <button
+                type="button"
+                onClick={() => setZoomItem(photo)}
+                className="group text-left inkica-glass-card rounded-2xl overflow-hidden flex flex-col justify-between h-full hover:border-[#1E40FF]/45 hover:shadow-lg transition-all cursor-pointer"
+              >
+                <div>
+                  <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-200/80">
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600/95 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                        LIVE • IDEAS
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/95 border border-slate-200 text-[#1E40FF] text-[10px] font-bold shadow-xs">
+                        {photo.tag}
+                      </span>
+                    </div>
+                    <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/95 border border-slate-200 text-[10.5px] font-bold text-slate-800 inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
+                      <Maximize2 size={11} className="text-[#1E40FF]" /> Phóng to HD
+                    </span>
+                  </div>
+
+                  <div className="p-4 space-y-2">
+                    <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-[#1E40FF] transition-colors leading-snug">
+                      {photo.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                      {photo.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-4 pb-4 pt-2 border-t border-slate-100">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10.5px] font-bold">
+                    <CheckCircle2 size={12} />
+                    <span>{photo.highlight}</span>
+                  </span>
+                </div>
+              </button>
+            )}
+          />
         </div>
 
         {/* 2 BREAKTHROUGH ERP MODULES: SI IDEAS WORKCHAT (11 AI AGENTS) & WORKCHAT ENTERPRISE */}

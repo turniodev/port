@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
+  Camera,
   ExternalLink,
   FileText,
   Gamepad2,
@@ -375,6 +376,44 @@ const OutsourceHighlights: React.FC = () => {
                     <img src={l.src} alt="Brand logo" className="h-5 w-auto object-contain" loading="lazy" decoding="async" />
                   </a>
                 ))}
+              </div>
+            )}
+
+            {selectedCampaign.gallery && selectedCampaign.gallery.length > 0 && (
+              <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                    <Camera size={14} className="text-[#1E40FF]" />
+                    <span>Ảnh Vận Hành Thực Tế Tại Văn Phòng (6 Ảnh)</span>
+                  </div>
+                  <span className="text-[10.5px] font-semibold text-slate-500">Bấm để phóng to</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {selectedCampaign.gallery.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActiveGameImage({ title: img.title, image: img.src })}
+                      className="group relative rounded-xl overflow-hidden border border-slate-200 hover:border-[#1E40FF] bg-slate-100 aspect-[4/3] cursor-zoom-in transition-all"
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-2 text-left">
+                        <span className="block text-[9.5px] font-bold uppercase tracking-wider text-cyan-300 truncate">
+                          {img.tag}
+                        </span>
+                        <span className="block text-[10.5px] font-semibold text-white line-clamp-1">
+                          {img.title}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 

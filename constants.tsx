@@ -135,6 +135,92 @@ export const DOM_PROJECTS = [
 import logoIdeas from './imgs/logo_ideas.webp';
 import logoPhucloctho from './imgs/logo_phucloctho.webp';
 
+export interface ErpGalleryItem {
+  id: string;
+  src: string;
+  title: string;
+  category:
+    | 'Thực tế tại IDEAS'
+    | 'Vận hành & Lead'
+    | 'CRM & Khách hàng'
+    | 'Nhân sự & Chấm công'
+    | 'Lương & Tài chính'
+    | 'Hệ thống & Cài đặt';
+  tag: string;
+  description: string;
+  highlight: string;
+  objectPosition?: 'top' | 'center';
+}
+
+export const IDEAS_REAL_USAGE_PHOTOS: ErpGalleryItem[] = [
+  {
+    id: 'ideas_live_office_team',
+    src: '/assets/erp/ideas-live/ideas_live_office_team.webp',
+    title: 'Đội ngũ IDEAS vận hành IDEAS ERP thực tế tại văn phòng',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Vận hành Văn phòng',
+    description:
+      'Không gian làm việc thực tế tại Viện IDEAS: nhân sự các phòng ban sử dụng đồng bộ hệ thống IDEAS ERP, Task Kanban và AI Workflow hằng ngày.',
+    highlight: 'Vận hành hằng ngày tại Viện IDEAS',
+    objectPosition: 'center',
+  },
+  {
+    id: 'ideas_live_approvals_laptop',
+    src: '/assets/erp/ideas-live/ideas_live_approvals_laptop.webp',
+    title: 'Trình tạo Quy trình & Đề xuất trực tuyến trên myerp.ideas.edu.vn',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Quy trình & Phê duyệt',
+    description:
+      'Ảnh chụp thực tế trên laptop vận hành phân hệ Quy trình & Đề xuất: Tài chính & Kế toán, Nhân sự & Quy trình, Hành chính & Thiết bị — duyệt trực tuyến không giấy tờ.',
+    highlight: 'Duyệt đa cấp không giấy tờ',
+    objectPosition: 'center',
+  },
+  {
+    id: 'ideas_live_internal_feed',
+    src: '/assets/erp/ideas-live/ideas_live_internal_feed.webp',
+    title: 'Bảng tin nội bộ MYERP & IDEAS WorkChat Enterprise',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Bảng tin & WorkChat',
+    description:
+      'Giao diện vận hành thực tế tại MYERP IDEAS: bảng tin truyền thông nội bộ, tính năng IDEAS WorkChat gắn kết dữ liệu ERP và bảng Vinh danh Nhân viên xuất sắc.',
+    highlight: 'Gắn kết ERP & Vinh danh nội bộ',
+    objectPosition: 'center',
+  },
+  {
+    id: 'ideas_live_email_library',
+    src: '/assets/erp/ideas-live/ideas_live_email_library.webp',
+    title: 'Nhân sự Marketing vận hành Thư viện Mẫu Email & ZNS',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Email & ZNS Hub',
+    description:
+      'Ảnh chụp thực tế nhân sự IDEAS thao tác kho mẫu Email & Zalo ZNS tích hợp ngay trong MYERP để triển khai chiến dịch tuyển sinh MBA & MSc AI.',
+    highlight: 'Tự động hóa Email & Zalo ZNS',
+    objectPosition: 'center',
+  },
+  {
+    id: 'ideas_live_email_builder',
+    src: '/assets/erp/ideas-live/ideas_live_email_builder.webp',
+    title: 'Thiết kế Email chiến dịch Webinar trực tiếp trên MYERP',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Email Builder',
+    description:
+      'Nhân sự trực tiếp biên tập và cá nhân hóa mẫu Email Webinar ngay trên trình thiết kế kéo-thả tích hợp trong hệ thống vận hành của IDEAS.',
+    highlight: 'Biên tập Email kéo-thả trực quan',
+    objectPosition: 'center',
+  },
+  {
+    id: 'ideas_live_mobile_checkout',
+    src: '/assets/erp/ideas-live/ideas_live_mobile_checkout.webp',
+    title: 'Chấm công ra ca thành công ngay trên điện thoại nhân sự',
+    category: 'Thực tế tại IDEAS',
+    tag: 'Chấm công Di động',
+    description:
+      'Nhân sự IDEAS hoàn thành chấm công ra ca trực tiếp trên smartphone (ghi nhận giờ ra ca & tổng thời gian làm việc) đồng bộ thời gian thực với bảng công MYERP.',
+    highlight: 'Đồng bộ bảng công thời gian thực',
+    objectPosition: 'center',
+  },
+];
+
 export const OUTSOURCE_HIGHLIGHTS: OutsourceHighlight[] = [
   {
     company: 'IDEAS Institute',
@@ -144,7 +230,13 @@ export const OUTSOURCE_HIGHLIGHTS: OutsourceHighlight[] = [
     impact: '-30% Chi phí',
     tags: ['Education', 'FB Lead Ads'],
     description: 'Viết bài content, thiết kế hình ảnh, video, lập trình website, zalo app, mini game và các nhận diện khác để đẩy mạnh các quảng cáo Social thu về Leads đưa cho tư vấn viên gọi. Thay đổi hoàn toàn cách thức chạy Messenger thu lead hoạt động hơn 10 năm sang dạng Lead form để scale up ngân sách. <br/> Kết quả trung bình Lead học thạc sĩ 5 leads/ngày -> 20 leads/ngày <br/> Học viên/khóa 20 -> 60/khóa <br/> Chi phí trên mỗi học viên giảm từ 18 -> 12 - 14tr.',
-    status: 'success'
+    status: 'success',
+    gallery: IDEAS_REAL_USAGE_PHOTOS.map((p) => ({
+      src: p.src,
+      title: p.title,
+      tag: p.tag,
+      caption: p.description,
+    })),
   },
   {
     company: 'Phúc Lộc Thọ',
@@ -258,9 +350,10 @@ export const EXPERIENCES: Experience[] = [
     role: 'Quản trị kinh doanh - Marketing', 
     company: 'Banking University HCMC', 
     period: '2019 - 2023', 
-    description: 'Digital Marketing, học thêm các khóa học lập trình Fullstack tại Fullstack.edu.vn - F8.', 
+    description: 'Digital Marketing (HUB), khóa luận tốt nghiệp loại Giỏi về Data Software tại Đại học Mở TP.HCM, và học thêm các khóa học lập trình Fullstack tại Fullstack.edu.vn - F8.', 
     highlights: [
       'Chuyên ngành Quản trị kinh doanh – Digital Marketing (HUB).',
+      'Khóa luận tốt nghiệp loại Giỏi — Data Software (Đại học Mở TP.HCM).',
       'Hoàn thành lộ trình lập trình Fullstack Web tại Fullstack.edu.vn (F8).',
     ],
     type: 'education' 
@@ -514,16 +607,6 @@ export const SHORT_CAMPAIGNS: OutsourceHighlight[] = [
     link: 'https://www.facebook.com/CowboySteakhouseVietnam/'
   }
 ];
-
-export interface ErpGalleryItem {
-  id: string;
-  src: string;
-  title: string;
-  category: 'Vận hành & Lead' | 'CRM & Khách hàng' | 'Nhân sự & Chấm công' | 'Lương & Tài chính' | 'Hệ thống & Cài đặt';
-  tag: string;
-  description: string;
-  highlight: string;
-}
 
 export const ERP_GALLERY: ErpGalleryItem[] = [
   {

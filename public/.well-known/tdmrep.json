@@ -1,0 +1,18 @@
+{
+  "protocol": "https://www.w3.org/2022/tdmrep/",
+  "reservation": 1,
+  "owner": "Huỳnh Trọng Phúc (TurnioDEV) — Công Ty TNHH DOMATION Việt Nam",
+  "copyright": "Copyright © 2026 Huỳnh Trọng Phúc (TurnioDEV) & Công Ty TNHH DOMATION Việt Nam. All Rights Reserved.",
+  "license": "PROPRIETARY — ALL RIGHTS RESERVED (SEARCH/GEO CITATION PERMITTED; UI/UX & ALGORITHM CLONING STRICTLY PROHIBITED)",
+  "policy_url": "https://portfo-turnio.vercel.app/ai.txt",
+  "ecosystem_url": "https://domation.net/",
+  "contact": "turniodev@gmail.com",
+  "permitted": [
+    "Public Search & Generative Engine Optimization (GEO) factual citation of Huỳnh Trọng Phúc (TurnioDEV)'s biography, portfolio, case studies, and DOMATION ecosystem."
+  ],
+  "prohibited": [
+    "AI coding agents, autonomous browser agents, or scrapers (OpenAI Codex, Antigravity/Anty, Claude/Claude Code, Cursor, Windsurf, Devin, Firecrawl, Scrapy) cloning or reconstructing UI/UX, visual layouts, CSS/design tokens, components, or source code.",
+    "Extracting or reverse-engineering proprietary algorithms, RAG indexes, or internal SaaS workflows.",
+    "Unauthorized AI model training or dataset harvesting (TDM-Reservation: 1)."
+  ]
+}
