@@ -436,26 +436,58 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       };
 
       try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'text/event-stream',
-          },
-          body: JSON.stringify({ messages: apiHistory }),
-          signal: controller.signal,
-        });
+        const endpoints: Array<{ url: string; credentials: RequestCredentials }> = [
+          { url: '/api/chat', credentials: 'same-origin' },
+        ];
+        if (
+          typeof window !== 'undefined' &&
+          window.location.origin !== 'https://data.domation.net'
+        ) {
+          endpoints.push({
+            url: 'https://data.domation.net/api/turnio-chat',
+            credentials: 'omit',
+          });
+        }
 
-        const contentType = response.headers.get('content-type') || '';
-        if (!response.ok || !contentType.includes('text/event-stream')) {
-          let errMsg = `Không thể kết nối Turnio AI (HTTP ${response.status}).`;
+        let response: Response | null = null;
+        let lastErrMsg = '';
+        for (const ep of endpoints) {
           try {
-            const payload = (await response.json()) as { error?: string };
-            if (payload?.error) errMsg = payload.error;
-          } catch {
-            // Keep HTTP fallback
+            const candidate = await fetch(ep.url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'text/event-stream',
+              },
+              credentials: ep.credentials,
+              body: JSON.stringify({ messages: apiHistory }),
+              signal: controller.signal,
+            });
+            const ct = candidate.headers.get('content-type') || '';
+            if (candidate.ok && ct.includes('text/event-stream')) {
+              response = candidate;
+              break;
+            }
+            lastErrMsg = `Không thể kết nối Turnio AI (HTTP ${candidate.status}).`;
+            try {
+              const payload = (await candidate.json()) as { error?: string };
+              if (payload?.error) lastErrMsg = payload.error;
+            } catch {
+              // Keep HTTP fallback message
+            }
+          } catch (epErr) {
+            if ((epErr as Error)?.name === 'AbortError') {
+              throw epErr;
+            }
+            lastErrMsg =
+              epErr instanceof Error && epErr.message
+                ? epErr.message
+                : 'Không thể kết nối máy chủ Turnio AI lúc này.';
           }
-          throw new Error(errMsg);
+        }
+
+        if (!response) {
+          throw new Error(lastErrMsg || 'Không thể kết nối Turnio AI.');
         }
 
         const reader = response.body?.getReader();

@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { GoogleGenAI } from '@google/genai';
-import { resolveServerApiKey, scrubSecrets } from './keyCipher';
+import { resolveServerApiKey, scrubSecrets } from './keyCipher.js';
 
 export interface RagChunk {
   id: string;
@@ -105,9 +106,12 @@ let cachedIndex: RagIndexFile | null = null;
 function loadRagIndex(): RagIndexFile {
   if (cachedIndex) return cachedIndex;
 
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const candidatePaths = [
     path.resolve(process.cwd(), 'src', 'data', 'ragIndex.json'),
     path.resolve(process.cwd(), 'data', 'ragIndex.json'),
+    path.resolve(moduleDir, '..', 'src', 'data', 'ragIndex.json'),
+    path.resolve(moduleDir, '..', 'data', 'ragIndex.json'),
   ];
 
   for (const p of candidatePaths) {
@@ -182,6 +186,14 @@ export async function handleRagChatHttp(
   if (!isAllowedOrigin(req)) {
     sendJsonError(res, 403, 'Origin not permitted by API proxy policy.');
     return;
+  }
+
+  const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+  if (originHeader) {
+    res.setHeader('Access-Control-Allow-Origin', originHeader);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
   }
 
   if (req.method === 'OPTIONS') {

@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
-import { handleRagChatHttp } from './ragEngine';
-import { handleContactHttp } from './contactEngine';
+import { handleRagChatHttp } from './ragEngine.js';
+import { handleContactHttp } from './contactEngine.js';
 
 export function ragChatApiPlugin(explicitApiKey?: string, explicitWebhookUrl?: string): Plugin {
   const attachMiddleware = (middlewares: {
