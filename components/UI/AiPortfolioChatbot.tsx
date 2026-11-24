@@ -228,6 +228,9 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   const [isMobile, setIsMobile] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [cooldownSec, setCooldownSec] = useState(0);
+  const [clientNotice, setClientNotice] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
 
@@ -239,6 +242,50 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   const shownLenRef = useRef<number>(0);
   const streamEndedRef = useRef<boolean>(false);
   const activeAssistantIdRef = useRef<string | null>(null);
+  const chatTokensRef = useRef<Map<string, { token: string; expiresAt: number }>>(new Map());
+  const cooldownUntilRef = useRef<number>(0);
+  const recentPromptsRef = useRef<Map<string, number>>(new Map());
+  const remoteTurnsRef = useRef<number>(0);
+
+  const startCooldown = useCallback((seconds: number) => {
+    const cleanSec = Math.max(1, Math.min(60, Math.ceil(seconds)));
+    cooldownUntilRef.current = Date.now() + cleanSec * 1000;
+    setCooldownSec(cleanSec);
+  }, []);
+
+  const ensureChatToken = useCallback(
+    async (forceRefresh = false, endpointUrl = '/api/chat'): Promise<string | null> => {
+      const cached = chatTokensRef.current.get(endpointUrl);
+      if (!forceRefresh && cached && Date.now() < cached.expiresAt - 60_000) {
+        return cached.token;
+      }
+      try {
+        const resp = await fetch(`${endpointUrl}?session=1`, {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'turnio-web-chat',
+          },
+          credentials: endpointUrl.startsWith('/') ? 'same-origin' : 'omit',
+        });
+        if (!resp.ok) return null;
+        const data = (await resp.json()) as { token?: unknown; expiresInMs?: unknown };
+        if (typeof data.token !== 'string' || !data.token) return null;
+        const ttl =
+          typeof data.expiresInMs === 'number' && data.expiresInMs > 60_000
+            ? data.expiresInMs
+            : 15 * 60_000;
+        chatTokensRef.current.set(endpointUrl, {
+          token: data.token,
+          expiresAt: Date.now() + ttl,
+        });
+        return data.token;
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
 
   const clearTypingTimer = useCallback(() => {
     if (typingTimerRef.current !== null) {
@@ -268,6 +315,20 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       document.body.style.overflow = prevBodyOverflow;
     };
   }, [isOpen, isMobile]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    void ensureChatToken(false, '/api/chat');
+  }, [isOpen, ensureChatToken]);
+
+  useEffect(() => {
+    if (cooldownSec <= 0) return;
+    const timer = window.setInterval(() => {
+      const rem = Math.ceil((cooldownUntilRef.current - Date.now()) / 1000);
+      setCooldownSec(rem > 0 ? rem : 0);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [cooldownSec]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -334,6 +395,11 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
     targetContentRef.current = '';
     shownLenRef.current = 0;
     streamEndedRef.current = false;
+    cooldownUntilRef.current = 0;
+    recentPromptsRef.current.clear();
+    remoteTurnsRef.current = 0;
+    setCooldownSec(0);
+    setClientNotice(null);
     setIsStreaming(false);
     setLastFailedPrompt(null);
     setMessages([]);
@@ -344,7 +410,41 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
     async (rawText: string, options?: { isRetry?: boolean }) => {
       const prompt = rawText.trim();
       if (!prompt || isStreaming) return;
+      if (honeypot.trim().length > 0) return;
 
+      if (prompt.length > 600) {
+        setClientNotice('Câu hỏi tối đa 600 ký tự.');
+        return;
+      }
+
+      const now = Date.now();
+      const normKey = prompt.toLowerCase().replace(/\s+/g, ' ');
+      const lastSameAt = recentPromptsRef.current.get(normKey);
+
+      if (!options?.isRetry) {
+        if (now < cooldownUntilRef.current) {
+          setClientNotice('Bạn gửi hơi nhanh, vui lòng đợi vài giây.');
+          return;
+        }
+        if (lastSameAt !== undefined && now - lastSameAt < 10_000) {
+          setClientNotice('Bạn vừa hỏi câu này, vui lòng đợi ít giây hoặc đặt câu hỏi khác.');
+          return;
+        }
+        if (remoteTurnsRef.current >= 30) {
+          setClientNotice('Đã đạt giới hạn 30 lượt hỏi trong phiên. Nhấn làm mới để tiếp tục.');
+          return;
+        }
+      } else if (lastSameAt !== undefined && now - lastSameAt < 2_000) {
+        return;
+      }
+
+      recentPromptsRef.current.set(normKey, now);
+      if (recentPromptsRef.current.size > 30) {
+        const oldestKey = recentPromptsRef.current.keys().next().value;
+        if (oldestKey) recentPromptsRef.current.delete(oldestKey);
+      }
+
+      setClientNotice(null);
       setLastFailedPrompt(null);
       if (!options?.isRetry) {
         setInput('');
@@ -372,6 +472,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       const apiHistory = [
         ...baseHistory
           .filter((m) => m.content.trim().length > 0 && !m.error)
+          .slice(-5)
           .map((m) => ({ role: m.role, content: m.content })),
         ...(options?.isRetry ? [] : [{ role: 'user' as const, content: prompt }]),
       ];
@@ -436,6 +537,9 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       };
 
       try {
+        remoteTurnsRef.current += 1;
+        startCooldown(2);
+
         const endpoints: Array<{ url: string; credentials: RequestCredentials }> = [
           { url: '/api/chat', credentials: 'same-origin' },
         ];
@@ -449,20 +553,77 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
           });
         }
 
+        const postChat = async (
+          ep: { url: string; credentials: RequestCredentials },
+          forceRefreshToken: boolean
+        ) => {
+          const tok = await ensureChatToken(forceRefreshToken, ep.url);
+          const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
+            'X-Requested-With': 'turnio-web-chat',
+          };
+          if (tok) {
+            headers['X-Chat-Token'] = tok;
+          }
+          return fetch(ep.url, {
+            method: 'POST',
+            headers,
+            credentials: ep.credentials,
+            body: JSON.stringify({ messages: apiHistory.slice(-6), website: honeypot }),
+            signal: controller.signal,
+          });
+        };
+
         let response: Response | null = null;
         let lastErrMsg = '';
         for (const ep of endpoints) {
           try {
-            const candidate = await fetch(ep.url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Accept: 'text/event-stream',
-              },
-              credentials: ep.credentials,
-              body: JSON.stringify({ messages: apiHistory }),
-              signal: controller.signal,
-            });
+            let candidate = await postChat(ep, false);
+            if (candidate.status === 403) {
+              candidate = await postChat(ep, true);
+            }
+            if (candidate.status === 429) {
+              const retryHeader = Number.parseInt(candidate.headers.get('retry-after') || '', 10);
+              startCooldown(Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : 10);
+              clearTypingTimer();
+              streamEndedRef.current = true;
+              activeAssistantIdRef.current = null;
+              setIsStreaming(false);
+              setLastFailedPrompt(prompt);
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? {
+                        ...m,
+                        isStreaming: false,
+                        error:
+                          'Bạn gửi quá nhiều yêu cầu liên tiếp. Vui lòng đợi vài giây rồi thử lại.',
+                      }
+                    : m
+                )
+              );
+              return;
+            }
+            if (candidate.status === 400 || candidate.status === 413) {
+              let badMsg = 'Nội dung câu hỏi vượt quá giới hạn hoặc không hợp lệ.';
+              try {
+                const errPayload = (await candidate.json()) as { error?: string };
+                if (errPayload?.error) badMsg = errPayload.error;
+              } catch {
+                // Keep concise fallback error message
+              }
+              clearTypingTimer();
+              streamEndedRef.current = true;
+              activeAssistantIdRef.current = null;
+              setIsStreaming(false);
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId ? { ...m, isStreaming: false, error: badMsg } : m
+                )
+              );
+              return;
+            }
             const ct = candidate.headers.get('content-type') || '';
             if (candidate.ok && ct.includes('text/event-stream')) {
               response = candidate;
@@ -623,7 +784,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
         abortRef.current = null;
       }
     },
-    [clearTypingTimer, isStreaming, messages, scrollToBottom]
+    [clearTypingTimer, ensureChatToken, honeypot, isStreaming, messages, scrollToBottom, startCooldown]
   );
 
   const handleSourceJump = useCallback(
@@ -893,11 +1054,38 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
             onSubmit={handleSubmit}
             className="shrink-0 px-3.5 sm:px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200/85"
           >
+            {/* Invisible honeypot field for automated bots */}
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
+            {(clientNotice || input.length >= 450) && (
+              <div className="flex items-center justify-between gap-2 px-1 pb-1.5 text-[11px]">
+                <span className="text-amber-700 font-medium truncate">
+                  {clientNotice || ''}
+                </span>
+                {input.length >= 450 && (
+                  <span className="ml-auto font-mono text-slate-400 shrink-0">
+                    {input.length}/600
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex items-end gap-2 rounded-2xl bg-slate-50 border border-slate-200 focus-within:border-[#1E40FF]/55 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E40FF]/10 px-3.5 py-2 transition-all">
               <textarea
                 ref={inputRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                maxLength={600}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  if (clientNotice) setClientNotice(null);
+                }}
                 onKeyDown={handleTextareaKeyDown}
                 rows={1}
                 placeholder="Nhắn tin với Turnio AI..."
@@ -918,13 +1106,13 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
               ) : (
                 <button
                   type="submit"
-                  disabled={!input.trim()}
+                  disabled={!input.trim() || cooldownSec > 0}
                   aria-label="Gửi tin nhắn"
                   data-testid="ai-chatbot-send"
-                  style={{ color: input.trim() ? '#FFFFFF' : '#94A3B8' }}
-                  className="shrink-0 w-9 h-9 rounded-xl bg-[#1E40FF] hover:bg-[#1733CC] disabled:bg-slate-200 flex items-center justify-center transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed"
+                  style={{ color: input.trim() && cooldownSec === 0 ? '#FFFFFF' : '#94A3B8' }}
+                  className="shrink-0 w-9 h-9 rounded-xl bg-[#1E40FF] hover:bg-[#1733CC] disabled:bg-slate-200 flex items-center justify-center transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed text-[11px] font-bold"
                 >
-                  <Send size={15} />
+                  {cooldownSec > 0 ? <span>{cooldownSec}s</span> : <Send size={15} />}
                 </button>
               )}
             </div>

@@ -61,6 +61,7 @@ export const ContactConsultModal: React.FC<ContactConsultModalProps> = ({
     service: defaultService || SERVICE_OPTIONS[0],
     message: '',
   });
+  const [honeypot, setHoneypot] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<SubmittedReceipt | null>(null);
@@ -123,8 +124,11 @@ export const ContactConsultModal: React.FC<ContactConsultModalProps> = ({
 
       const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'turnio-web-contact',
+        },
+        body: JSON.stringify({ ...payload, website: honeypot }),
       }).catch(() => null);
 
       if (res && res.ok) {
@@ -169,7 +173,7 @@ export const ContactConsultModal: React.FC<ContactConsultModalProps> = ({
         submittedAt: nowStr,
         statusDetail: syncedOk
           ? detail
-          : 'Webhook APPS_SCRIPT_WEBHOOK_URL chưa được gắn vào Vercel Env Vars — bạn có thể gửi ngay bản tóm tắt bên dưới qua Email/Zalo.',
+          : 'Hệ thống đồng bộ tự động đang tạm bận — bạn có thể gửi ngay bản tóm tắt bên dưới qua Email/Zalo.',
       });
     } catch (err) {
       setErrorMsg(`Có lỗi xảy ra khi gửi thông tin: ${String(err)}`);
@@ -369,6 +373,16 @@ export const ContactConsultModal: React.FC<ContactConsultModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 sm:p-7 space-y-4">
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label htmlFor="contact-name" className="block text-xs font-extrabold text-slate-800 mb-1.5">
