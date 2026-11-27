@@ -636,6 +636,8 @@ const CORE_BLOG_POSTS: BlogPost[] = [
       'AI Automation Huỳnh Trọng Phúc',
     ],
     coverImage: '/images/blog/post-06.webp',
+    demoVideoSrc: '/assets/inkica/inkica-ai-tools-showcase.mp4',
+    demoVideoPoster: '/assets/inkica/inkica_aop_3d.jpg',
     publishedAt: '2026-11-07',
     readMinutes: 10,
     tags: ['INKICA AI', 'SAM 3 + ViTMatte', 'Three.js WebGL', '300 DPI POD'],

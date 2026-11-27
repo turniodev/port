@@ -828,6 +828,8 @@ export interface FlagshipPartnerItem {
   url?: string;
   metrics: string[];
   badge: string;
+  previewVideo?: string;
+  previewPoster?: string;
 }
 
 export const FEATURED_FLAGSHIP_PARTNERS: FlagshipPartnerItem[] = [
@@ -862,7 +864,9 @@ export const FEATURED_FLAGSHIP_PARTNERS: FlagshipPartnerItem[] = [
     logo: "/assets/partners/logo_inkica_icon.svg",
     url: "https://ai.inkica.com/",
     badge: "AI.INKICA.COM",
-    metrics: ["300 DPI Neural Extract + ViTMatte", "208 SKU AOP 3D • 0px Lệch Rập", "6+ AI Prepress Agents Orchestrator"]
+    metrics: ["300 DPI Neural Extract + ViTMatte", "208 SKU AOP 3D • 0px Lệch Rập", "6+ AI Prepress Agents Orchestrator"],
+    previewVideo: "/assets/inkica/inkica-ai-tools-showcase.mp4",
+    previewPoster: "/assets/inkica/inkica_quick_mockup.jpg"
   }
 ];
 

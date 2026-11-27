@@ -221,15 +221,38 @@ const BlogSinglePostView: React.FC<BlogSinglePostViewProps> = ({
         </div>
       </header>
 
-      {/* Widescreen 16:9 Generated Cover Image */}
-      <figure className="mb-8 rounded-3xl overflow-hidden border border-slate-200/90 shadow-lg bg-slate-100">
-        <img
-          src={post.coverImage}
-          alt={post.title}
-          decoding="async"
-          fetchPriority="high"
-          className="w-full aspect-[16/9] object-cover"
-        />
+      {/* Widescreen 16:9 Showcase Video or Generated Cover Image */}
+      <figure
+        className={`mb-8 rounded-3xl overflow-hidden border border-slate-200/90 shadow-lg relative ${
+          post.demoVideoSrc ? 'bg-slate-950' : 'bg-slate-100'
+        }`}
+      >
+        {post.demoVideoSrc ? (
+          <>
+            <video
+              src={post.demoVideoSrc}
+              poster={post.demoVideoPoster || post.coverImage}
+              autoPlay
+              muted
+              loop
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full aspect-[16/9] object-cover"
+            />
+            <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-wider text-white">
+              VIDEO DEMO
+            </span>
+          </>
+        ) : (
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            decoding="async"
+            fetchPriority="high"
+            className="w-full aspect-[16/9] object-cover"
+          />
+        )}
       </figure>
 
       {/* GEO Direct Answer Box */}

@@ -9,6 +9,7 @@ import {
   Layers,
   Maximize2,
   Palette,
+  Play,
   Scissors,
   Sparkles,
   Wand2,
@@ -22,9 +23,19 @@ interface InkicaScreen {
   src: string;
   badge: string;
   title: string;
+  mediaType?: 'video' | 'image';
+  videoSrc?: string;
 }
 
 const INKICA_SCREENS: InkicaScreen[] = [
+  {
+    id: 'showcase-video',
+    mediaType: 'video',
+    videoSrc: '/assets/inkica/inkica-ai-tools-showcase.mp4',
+    src: '/assets/inkica/inkica_quick_mockup.jpg',
+    badge: 'LIVE STUDIO VIDEO',
+    title: 'Video Demo Thực Tế INKICA AI POD Studio',
+  },
   {
     id: 'quick-mockup',
     src: '/assets/inkica/inkica_quick_mockup.jpg',
@@ -233,58 +244,82 @@ const InkicaPodShowcase: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Interactive Real Studio Preview Stage */}
           <div className="lg:col-span-6 order-2 lg:order-1 flex flex-col justify-between gap-3.5">
-            <Tilt3DCard maxTilt={3.5}>
-              <motion.div
-                key={currentScreen.id}
-                initial={{ opacity: 0.7 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
-                onClick={() => setPreviewImg(currentScreen)}
-                onTouchStart={(e) => {
-                  touchStartX.current = e.touches[0]?.clientX ?? null;
-                }}
-                onTouchEnd={(e) => {
-                  const startX = touchStartX.current;
-                  touchStartX.current = null;
-                  if (startX === null) return;
-                  const endX = e.changedTouches[0]?.clientX ?? startX;
-                  const dx = endX - startX;
-                  if (dx < -40) handleNextScreen();
-                  else if (dx > 40) handlePrevScreen();
-                }}
-                className="group relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 hover:border-[#1E40FF]/40 transition-all cursor-pointer touch-pan-y"
-              >
-                <div className="aspect-[16/9] w-full overflow-hidden bg-white">
-                  <img
-                    src={currentScreen.src}
-                    alt={currentScreen.title}
-                    decoding="async"
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.015] transition-transform duration-500" loading="lazy"
-                  />
-                </div>
+            {(() => {
+              const isVideo =
+                currentScreen.mediaType === 'video' && Boolean(currentScreen.videoSrc);
+              return (
+                <Tilt3DCard maxTilt={3.5}>
+                  <motion.div
+                    key={currentScreen.id}
+                    initial={{ opacity: 0.7 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.25 }}
+                    onClick={!isVideo ? () => setPreviewImg(currentScreen) : undefined}
+                    onTouchStart={(e) => {
+                      touchStartX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      const startX = touchStartX.current;
+                      touchStartX.current = null;
+                      if (startX === null) return;
+                      const endX = e.changedTouches[0]?.clientX ?? startX;
+                      const dx = endX - startX;
+                      if (dx < -40) handleNextScreen();
+                      else if (dx > 40) handlePrevScreen();
+                    }}
+                    className={`group relative rounded-2xl overflow-hidden border border-slate-200/90 hover:border-[#1E40FF]/40 transition-all touch-pan-y ${
+                      isVideo ? 'bg-slate-950' : 'bg-slate-100 cursor-pointer'
+                    }`}
+                  >
+                    <div className={`aspect-[16/9] w-full overflow-hidden ${isVideo ? 'bg-slate-950' : 'bg-white'}`}>
+                      {isVideo ? (
+                        <video
+                          key={currentScreen.videoSrc}
+                          src={currentScreen.videoSrc}
+                          poster={currentScreen.src}
+                          autoPlay
+                          muted
+                          loop
+                          controls
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover bg-slate-950"
+                        />
+                      ) : (
+                        <img
+                          src={currentScreen.src}
+                          alt={currentScreen.title}
+                          decoding="async"
+                          className="w-full h-full object-cover object-top group-hover:scale-[1.015] transition-transform duration-500"
+                          loading="lazy"
+                        />
+                      )}
+                    </div>
 
-                <button
-                  type="button"
-                  aria-label="Phóng to màn hình INKICA"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPreviewImg(currentScreen);
-                  }}
-                  className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200 text-[11px] font-bold text-slate-800 hover:text-[#1E40FF] flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Maximize2 size={12} /> Phóng to
-                </button>
+                    <button
+                      type="button"
+                      aria-label="Phóng to màn hình INKICA"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPreviewImg(currentScreen);
+                      }}
+                      className="absolute top-3 right-3 z-10 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200 text-[11px] font-bold text-slate-800 hover:text-[#1E40FF] flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      <Maximize2 size={12} /> Phóng to
+                    </button>
 
-                <div className="px-4 py-3 bg-white border-t border-slate-200/80 flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-extrabold text-slate-900 truncate">
-                    {currentScreen.title}
-                  </h3>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1E40FF] shrink-0">
-                    <Layers size={11} /> {currentScreen.badge}
-                  </span>
-                </div>
-              </motion.div>
-            </Tilt3DCard>
+                    <div className="px-4 py-3 bg-white border-t border-slate-200/80 flex items-center justify-between gap-3">
+                      <h3 className="text-sm font-extrabold text-slate-900 truncate">
+                        {currentScreen.title}
+                      </h3>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1E40FF] shrink-0">
+                        <Layers size={11} /> {currentScreen.badge}
+                      </span>
+                    </div>
+                  </motion.div>
+                </Tilt3DCard>
+              );
+            })()}
 
             {/* Prev / SlideDot / Next Navigation Strip (Mobile & All Viewports) */}
             <div className="flex items-center justify-between gap-3 px-1">
@@ -326,10 +361,11 @@ const InkicaPodShowcase: React.FC = () => {
               </div>
             </div>
 
-            {/* 5 Clean Thumbnail Switchers (Desktop/Tablet) */}
-            <div className="hidden sm:grid grid-cols-5 gap-2.5">
+            {/* 6 Clean Thumbnail Switchers (Desktop/Tablet) */}
+            <div className="hidden sm:grid grid-cols-6 gap-2">
               {INKICA_SCREENS.map((screen, idx) => {
                 const isActive = idx === activeIdx;
+                const isThumbVideo = screen.mediaType === 'video';
                 return (
                   <button
                     type="button"
@@ -342,15 +378,26 @@ const InkicaPodShowcase: React.FC = () => {
                         : 'bg-white border-slate-200 hover:border-blue-300'
                     }`}
                   >
-                    <div className="aspect-[16/10] rounded-lg overflow-hidden bg-slate-50">
+                    <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-slate-50">
                       <img
                         src={screen.src}
                         alt={screen.badge}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-top"
-                      
                       />
+                      {isThumbVideo && (
+                        <>
+                          <span className="absolute inset-0 bg-slate-950/35 flex items-center justify-center">
+                            <span className="w-6 h-6 rounded-full bg-[#1E40FF] text-white flex items-center justify-center shadow">
+                              <Play size={11} className="fill-current ml-0.5" />
+                            </span>
+                          </span>
+                          <span className="absolute top-1 left-1 px-1 py-0.5 rounded bg-slate-950/80 text-white text-[8px] font-extrabold tracking-wider leading-none">
+                            VIDEO
+                          </span>
+                        </>
+                      )}
                     </div>
                   </button>
                 );
@@ -430,12 +477,31 @@ const InkicaPodShowcase: React.FC = () => {
         className="max-w-6xl"
       >
         {previewImg && (
-          <div className="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 p-2">
-            <img
-              src={previewImg.src}
-              alt={previewImg.title}
-              className="w-full h-auto max-h-[78vh] object-contain rounded-xl" loading="lazy" decoding="async"
-            />
+          <div
+            className={`rounded-2xl overflow-hidden border border-slate-200 p-2 ${
+              previewImg.mediaType === 'video' && previewImg.videoSrc ? 'bg-slate-950' : 'bg-slate-50'
+            }`}
+          >
+            {previewImg.mediaType === 'video' && previewImg.videoSrc ? (
+              <video
+                src={previewImg.videoSrc}
+                poster={previewImg.src}
+                autoPlay
+                muted
+                loop
+                controls
+                playsInline
+                className="w-full h-auto max-h-[78vh] rounded-xl bg-slate-950"
+              />
+            ) : (
+              <img
+                src={previewImg.src}
+                alt={previewImg.title}
+                className="w-full h-auto max-h-[78vh] object-contain rounded-xl"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </div>
         )}
       </Modal>

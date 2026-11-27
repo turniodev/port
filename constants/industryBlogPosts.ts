@@ -727,6 +727,8 @@ export const INDUSTRY_BLOG_POSTS: BlogPost[] = [
       'xuất file .PSD .DST POD',
     ],
     coverImage: '/images/blog/post-16.webp',
+    demoVideoSrc: '/assets/inkica/inkica-ai-tools-showcase.mp4',
+    demoVideoPoster: '/assets/inkica/inkica_quick_mockup.jpg',
     publishedAt: '2026-11-12',
     readMinutes: 10,
     tags: ['POD Operations', 'INKICA AI', '300 DPI Prepress', 'Fullstack Developer'],

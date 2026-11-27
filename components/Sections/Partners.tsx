@@ -114,6 +114,24 @@ const Partners: React.FC = () => {
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {partner.subtitle}
                   </p>
+                  {partner.previewVideo && (
+                    <div className="mt-4 relative aspect-video w-full rounded-2xl overflow-hidden border border-slate-200/85 bg-slate-950">
+                      <video
+                        src={partner.previewVideo}
+                        poster={partner.previewPoster}
+                        controls
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="pointer-events-none absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-950/75 text-white text-[9.5px] font-bold uppercase tracking-wider backdrop-blur-sm border border-white/15">
+                        VIDEO DEMO
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

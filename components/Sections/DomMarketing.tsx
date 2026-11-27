@@ -21,6 +21,7 @@ interface LandingPageItem {
   tag: string;
   url: string;
   thumbnail: string;
+  videoSrc?: string;
   highlight?: boolean;
 }
 
@@ -38,6 +39,7 @@ const LANDING_PAGES: LandingPageItem[] = [
     tag: 'AI Prepress & 3D',
     url: 'https://ai.inkica.com/',
     thumbnail: '/assets/inkica/inkica_quick_mockup.jpg',
+    videoSrc: '/assets/inkica/inkica-ai-tools-showcase.mp4',
     highlight: true,
   },
   {
@@ -225,15 +227,36 @@ const DomMarketing: React.FC = () => {
                     : 'bg-white/65 backdrop-blur-md border-white/90 ring-1 ring-slate-200/70 hover:border-[#1E40FF]/50 hover:bg-white/90'
                 }`}
               >
-                <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 mb-2">
-                  <img
-                    src={lp.thumbnail}
-                    alt={lp.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
-                  
-                  />
+                <div
+                  className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-slate-200/70 mb-2 ${
+                    lp.videoSrc ? 'bg-slate-950' : 'bg-slate-100'
+                  }`}
+                >
+                  {lp.videoSrc ? (
+                    <>
+                      <video
+                        src={lp.videoSrc}
+                        poster={lp.thumbnail}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover pointer-events-none group-hover:scale-[1.04] transition-transform duration-500"
+                      />
+                      <span className="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-slate-950/80 text-white text-[9px] font-bold tracking-wider backdrop-blur-sm border border-white/15">
+                        VIDEO
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={lp.thumbnail}
+                      alt={lp.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
+                    />
+                  )}
                 </div>
                 <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
                   <div className="min-w-0">

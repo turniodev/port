@@ -47,6 +47,8 @@ export interface BlogPost {
   seoDescription: string;
   seoKeywords: string[];
   coverImage: string;
+  demoVideoSrc?: string;
+  demoVideoPoster?: string;
   publishedAt: string;
   readMinutes: number;
   featured?: boolean;
