@@ -17,7 +17,7 @@ const MAX_TRACKED_KEYS = 3000;
 
 const BOT_UA_RE =
   /curl\/|wget\/|python-requests|python-urllib|httpx|aiohttp|scrapy|go-http-client|libwww-perl|java\/|postmanruntime|insomnia|httpie|undici|node-fetch|axios/i;
-const OWN_TURNIO_PREVIEW_RE = /^(?:porfo-turnio|portfo)-[a-z0-9-]+\.vercel\.app$/;
+const OWN_TURNIO_PREVIEW_RE = /^(?:porfo-turnio|portfo|turnio-port|port)-[a-z0-9-]+\.vercel\.app$/;
 
 const ipShortBuckets = new Map<string, number[]>();
 const ipHourlyBuckets = new Map<string, number[]>();
@@ -106,7 +106,13 @@ function getClientIp(req: IncomingMessage): string {
 function isAllowedHost(host: string, allowLocalhost: boolean): boolean {
   const clean = host.trim().toLowerCase();
   if (!clean) return false;
-  if (clean === 'turnio.vercel.app' || clean === 'portfo-turnio.vercel.app') return true;
+  if (
+    clean === 'turnio-port.vercel.app' ||
+    clean === 'turnio.vercel.app' ||
+    clean === 'portfo-turnio.vercel.app'
+  ) {
+    return true;
+  }
   if (clean === 'turnio.dev' || clean.endsWith('.turnio.dev')) return true;
   if (clean === 'domation.net' || clean.endsWith('.domation.net')) return true;
   for (const key of ['VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL']) {
@@ -130,6 +136,14 @@ function validateOriginPolicy(
     return { allowed: false, corsOrigin: null };
   }
 
+  const reqHost = (getHeader(req, 'x-forwarded-host') || getHeader(req, 'host'))
+    .toLowerCase()
+    .split(',')[0]
+    .trim()
+    .split(':')[0];
+  const isSameHost = (host: string) =>
+    Boolean(reqHost && host.toLowerCase() === reqHost && secFetchSite === 'same-origin');
+
   for (const raw of [getHeader(req, 'origin'), getHeader(req, 'referer')]) {
     if (!raw) continue;
     try {
@@ -137,13 +151,17 @@ function validateOriginPolicy(
       if (u.protocol !== 'https:' && u.protocol !== 'http:') {
         return { allowed: false, corsOrigin: null };
       }
-      if (!isAllowedHost(u.hostname, allowLocalhost)) {
+      if (!isAllowedHost(u.hostname, allowLocalhost) && !isSameHost(u.hostname)) {
         return { allowed: false, corsOrigin: null };
       }
       return { allowed: true, corsOrigin: u.origin };
     } catch {
       return { allowed: false, corsOrigin: null };
     }
+  }
+
+  if (secFetchSite === 'same-origin') {
+    return { allowed: true, corsOrigin: null };
   }
 
   return { allowed: !strict, corsOrigin: null };

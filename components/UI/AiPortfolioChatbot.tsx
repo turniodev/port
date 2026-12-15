@@ -640,10 +640,13 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
             if ((epErr as Error)?.name === 'AbortError') {
               throw epErr;
             }
-            lastErrMsg =
-              epErr instanceof Error && epErr.message
+            const errText =
+              epErr instanceof Error && epErr.message && epErr.message !== 'Failed to fetch'
                 ? epErr.message
-                : 'Không thể kết nối máy chủ Turnio AI lúc này.';
+                : 'Không thể kết nối máy chủ Turnio AI lúc này. Vui lòng thử lại sau vài giây.';
+            if (!lastErrMsg) {
+              lastErrMsg = errText;
+            }
           }
         }
 
