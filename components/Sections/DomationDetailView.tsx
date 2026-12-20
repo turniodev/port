@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
+  Check,
   CheckCircle2,
   Database,
   ExternalLink,
@@ -18,6 +19,8 @@ import {
 import { SectionEyebrow } from '../UI/DecorElements';
 import Modal from '../UI/Modal';
 import {
+  DOMATION_2026_OVERHAUL_SHOWCASE,
+  DOMATION_2026_PLATFORM_PILLARS,
   DOMATION_V2_CAPI_SHOWCASE,
   ERP_GALLERY,
   ERP_16_EXTRA,
@@ -175,7 +178,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 text-xs font-bold text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 text-xs font-bold text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
           >
             <ArrowLeft size={14} className="text-[#1E40FF]" />
             <span>Quay Lại Hồ Sơ Founder</span>
@@ -240,7 +243,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-xs font-bold text-[#0F172A] shadow-xs transition-all"
                   >
                     <span>{portal.name}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40FF]">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40FF]">
                       {portal.tag}
                     </span>
                     <ExternalLink size={12} className="text-[#2563EB]" />
@@ -255,7 +258,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E40FF]">
                     BẢN NÂNG CẤP MỚI NHẤT 2026 • REAL PRODUCTION
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EAF4F0] text-[#0F5132] text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EAF4F0] text-[#0F5132] text-[11px] font-bold">
                     ZaloBot &amp; CAPI HTTP 200
                   </span>
                 </div>
@@ -389,13 +392,124 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                   <img src={ag.logo} alt={ag.name} className="max-h-full max-w-full object-contain" loading="lazy" decoding="async" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#1E40FF]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1E40FF]">
                     {ag.routeMetric}
                   </div>
                   <div className="font-display font-bold text-sm text-[#0F172A] truncate">
                     {ag.name}
                   </div>
                   <div className="text-[11px] text-[#475569] line-clamp-1">{ag.role}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2.5: 2026 EMAIL, FLOW & AUDIENCE HYGIENE OVERHAUL */}
+      <section className="py-16 sm:py-20 bg-white/50 border-b border-[#E2E8F0]">
+        <div className="max-w-[1260px] mx-auto px-5 sm:px-8 space-y-8">
+          <div className="max-w-3xl space-y-3">
+            <SectionEyebrow
+              index="OVERHAUL 2026 • 5 REAL SCREENS"
+              label="EMAIL PRO • VISUAL FLOW • DROP-OFF • AUDIENCE HYGIENE"
+            />
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#0F172A]">
+              Nâng Cấp Toàn Diện 2026:{' '}
+              <span className="ql-grad-title">Unified @dnd-kit Builders &amp; Safety Analytics.</span>
+            </h2>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              Bộ 5 màn hình vận hành thực tế từ chiến dịch sự kiện &amp; recap: đồng hồ Gmail 102 KB,
+              cảnh báo xung đột luồng, kịch bản 31 bước song song Online/Offline kèm Zalo ZNS, phễu
+              chuyển đổi từng bước và dọn dẹp tệp đối tượng 1 chạm.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5">
+            {DOMATION_2026_OVERHAUL_SHOWCASE.map((screen, idx) => (
+              <article
+                key={screen.id}
+                className={`ql-card rounded-[24px] p-4 sm:p-5 bg-white flex flex-col justify-between space-y-4 min-w-0 ${
+                  idx < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold tracking-wider uppercase text-[#1E40FF]">
+                      {screen.badge}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setZoomMedia({
+                          src: screen.image,
+                          title: screen.title,
+                          desc: screen.subtitle,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-2 text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                    >
+                      <ZoomIn size={13} /> Phóng to
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoomMedia({
+                        src: screen.image,
+                        title: screen.title,
+                        desc: screen.subtitle,
+                      })
+                    }
+                    className="block w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-slate-50 cursor-zoom-in aspect-[16/9]"
+                  >
+                    <img
+                      src={screen.image}
+                      alt={`${screen.title} — ${screen.metric}`}
+                      width={screen.width}
+                      height={screen.height}
+                      className="w-full h-full object-contain"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </button>
+
+                  <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-blue-200/80 text-[#1D4ED8] text-[11px] font-bold tabular-nums">
+                    {screen.metric}
+                  </div>
+
+                  <h3 className="font-display font-bold text-base sm:text-lg text-[#0F172A] leading-snug">
+                    {screen.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+                    {screen.subtitle}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5">
+                  {screen.highlights.map((h, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs font-medium text-[#0F172A]">
+                      <CheckCircle2 size={13} className="text-[#2563EB] shrink-0 mt-0.5" />
+                      <span>{h}</span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            {DOMATION_2026_PLATFORM_PILLARS.map((pillar) => (
+              <div
+                key={pillar.label}
+                className="rounded-2xl bg-white border border-[#E2E8F0] p-3.5 min-w-0"
+              >
+                <div className="text-xs font-bold text-[#0F172A] tabular-nums truncate">
+                  {pillar.label}
+                </div>
+                <div className="text-[11px] text-[#475569] mt-0.5 leading-snug">
+                  {pillar.detail}
                 </div>
               </div>
             ))}
@@ -420,7 +534,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {[
                 { id: 'erp', label: '01 ERP 5.0 (22 Ảnh)' },
-                { id: 'autoflow', label: '02 AutoFlow & AI (9)' },
+                { id: 'autoflow', label: `02 AutoFlow & 2026 (${DOMATION_AUTO_FEATURES.length})` },
                 { id: 'meta-report', label: '03 Meta Ad Report' },
                 { id: 'crm', label: '04 CRM 4.0 (10)' },
                 { id: 'data-capi', label: '05 Data Routing V1+V2' },
@@ -521,7 +635,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                       <img src={sl.src} alt={sl.title} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[9.5px] font-bold uppercase text-[#1E40FF]">
+                      <div className="text-[11px] font-bold uppercase text-[#1E40FF] tabular-nums">
                         {String(idx + 1).padStart(2, '0')} • {sl.badge}
                       </div>
                       <div className="text-xs font-bold text-[#0F172A] line-clamp-2">{sl.title}</div>
@@ -580,7 +694,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                   <span className="font-display font-bold text-lg text-[#2563EB]">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#E2E8F0] text-[10px] font-bold uppercase text-[#1E40FF]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#E2E8F0] text-[11px] font-bold uppercase text-[#1E40FF]">
                     {mod.tag}
                   </span>
                 </div>
@@ -623,7 +737,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                       />
                     </div>
                     <div className="p-5 space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E40FF]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E40FF]">
                         {site.tag}
                       </span>
                       <h3 className="font-display font-bold text-lg text-[#0F172A] group-hover:text-[#1E40FF] transition-colors flex items-center justify-between">
@@ -682,11 +796,11 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#1E40FF]">
+                      <span className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#1E40FF]">
                         {plan.badge}
                       </span>
                       {plan.popular && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40FF] text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40FF] text-[11px] font-bold">
                           Recommended
                         </span>
                       )}
@@ -731,7 +845,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                 </h3>
               </div>
               <div className="p-4 rounded-2xl bg-[#EFF6FF] border border-[#2563EB]/45 text-right shrink-0">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#1E40FF] flex items-center justify-end gap-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#1E40FF] flex items-center justify-end gap-1.5">
                   <Calculator size={13} /> TỔNG DỰ TOÁN HIỆN TẠI
                 </div>
                 <div className="font-display font-bold text-2xl sm:text-3xl ql-grad-gold mt-0.5">
@@ -782,13 +896,13 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
                         <div className="flex items-start justify-between gap-2 mb-1">
                           <span className="font-bold text-xs text-[#0F172A]">{addon.name}</span>
                           <span
-                            className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                            className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
                               checked
                                 ? 'bg-[#1E40FF] text-white'
                                 : 'bg-white/40 border border-[#E2E8F0] text-transparent'
                             }`}
                           >
-                            ✓
+                            <Check size={12} strokeWidth={3} />
                           </span>
                         </div>
                         <div className="text-[11px] text-[#475569] mb-2">{addon.desc}</div>
@@ -818,7 +932,7 @@ const DomationDetailView: React.FC<DomationDetailViewProps> = ({ onBack, onOpenE
               <img
                 src={zoomMedia.src}
                 alt={zoomMedia.title}
-                className="w-full h-auto max-h-[72vh] object-contain" loading="lazy" decoding="async"
+                className="w-full h-auto max-h-[72dvh] object-contain" loading="lazy" decoding="async"
               />
             </div>
             {zoomMedia.desc && (

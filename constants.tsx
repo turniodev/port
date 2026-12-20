@@ -431,14 +431,14 @@ export const CERTIFICATIONS: Certification[] = [
 export const PROJECTS: Project[] = [
   {
     id: 'erp',
-    title: 'Hệ Thống ERP Doanh Nghiệp',
+    title: 'Hệ Thống ERP & Marketing Automation 2026',
     category: 'Dev',
     client: 'IDEAS Institute & Đối Tác Doanh Nghiệp',
-    purpose: 'Số hóa & Tự động hóa 100% vận hành: Data lead, HRM, Chấm công GPS AI Selfie, Payroll tính lương tự động & Đối soát tài chính.',
-    description: 'Hệ thống ERP toàn diện chuẩn Enterprise tích hợp 11 phân hệ: Chia lead 5 cổng, Chấm công GPS AI Selfie, Tính lương tự động, Pipeline CRM và bảo mật RLS.',
-    longDescription: 'Hệ thống hoạch định và tự động hóa vận hành toàn diện cho doanh nghiệp. Bao gồm 11 phân hệ: Tiếp nhận Lead một cửa & chống trùng lặp; Thuật toán chia lead 5 cổng kết hợp van chống ôm (Backpressure); Chăm sóc và tính nhiệt độ Lead (Hot/Warm/Cold, TTL1); Chấm công định vị GPS chuẩn xác kèm chụp ảnh AI Selfie chống gian lận; Bảng tính lương tự động (Payroll Engine) khấu trừ thuế TNCN & BHXH; Xuất phiếu lương điện tử ký số PDF; Quản lý dòng tiền, cọc và chiết khấu hoa hồng; Đồng bộ ngược Meta CAPI tối ưu chi phí quảng cáo.',
+    purpose: 'Số hóa & Tự động hóa 100% vận hành: Data lead, Email/Survey/Flow builders, HRM, Chấm công GPS AI Selfie, Payroll & Đối soát tài chính.',
+    description: 'Hệ thống ERP 5.0 & Marketing Automation 2026 (435/435 tests): unified @dnd-kit Email/Survey/Flow builders, EntityLink drawers, Command Palette (⌘K), Quick Scratchpad (Ctrl+. / ⌘.), VAT 8%/10%, VN 2026 PDPL & Light/Dark PWA.',
+    longDescription: 'Bản nâng cấp toàn diện 2026 hợp nhất 12 phân hệ ERP 5.0 với bộ công cụ Marketing Automation: Email Editor Pro (Gmail 102 KB clipping meter, Kiểm duyệt nhanh, Global Brand Color Picker), Visual Flow Builder rẽ nhánh IF/ELSE có cảnh báo xung đột & phễu drop-off từng bước, Campaign Audience Hygiene (lọc lỗi gửi/trùng/unsub 1 chạm), liên kết chéo EntityLink Drawer, Command Palette (⌘K), Quick Scratchpad (Ctrl+. / ⌘., alias Alt+Shift+N; Alt+N thêm nhanh Lead), máy tính nhanh VAT 8%/10%, tuân thủ VN 2026 PDPL, 435/435 bài kiểm thử xanh và PWA ưu tiên di động (Light/Dark).',
     image: '/ERP-Product/1788856550308_2141578413905312186_2310722037673454867_9dee6011fca6751ff38ce855f9b34ee2.jpg',
-    tech: ['React', 'TypeScript', 'TailwindCSS', 'NodeJS', 'Supabase', 'Meta CAPI', 'GPS AI Selfie', 'Payroll PDF'],
+    tech: ['React', 'TypeScript', '@dnd-kit', 'NodeJS', 'Supabase RLS', 'Meta CAPI', 'VN 2026 PDPL', 'PWA'],
     link: 'https://domation.net/erp',
   },
   {
@@ -1006,16 +1006,125 @@ export const DOMATION_CRM_IMAGES = [
   { id: 10, src: "/assets/domation/crm_10.webp", title: "Lịch Sử Tương Tác & Ghi Chú Tư Vấn" },
 ];
 
+export interface Domation2026Screen {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  width: number;
+  height: number;
+  metric: string;
+  highlights: string[];
+}
+
+export const DOMATION_2026_OVERHAUL_SHOWCASE: Domation2026Screen[] = [
+  {
+    id: "email-editor-2026",
+    badge: "01 • EMAIL EDITOR PRO",
+    title: "Trình Thiết Kế Email Kéo Thả & Kiểm Duyệt Gmail 102 KB",
+    subtitle:
+      "Hợp nhất kiến trúc @dnd-kit (Blocks/Bento & Mẫu đã lưu), đo dung lượng chống cắt thư Gmail theo thời gian thực, kiểm duyệt lỗi nhanh, Global Brand Color Picker, xem trước 600/480/375px, lưới X-Ray và gắn nhanh link Khảo sát / Sự kiện (.ics) tự động tracking.",
+    image: "/imgs/domation-2026/email-editor.jpg",
+    width: 1024,
+    height: 558,
+    metric: "38.4 / 102 KB • Kiểm duyệt 3",
+    highlights: [
+      "Unified @dnd-kit Blocks/Bento & Global Brand Color Picker",
+      "Gmail 102 KB clipping meter & Kiểm duyệt chất lượng tức thì",
+      "Preview 600/480/375px, X-Ray grid & Survey/Event auto-tracking"
+    ]
+  },
+  {
+    id: "flow-builder-checkin",
+    badge: "02 • VISUAL FLOW BUILDER",
+    title: "Luồng Check-in Sự Kiện & Cảnh Báo Xung Đột / Quá Tải",
+    subtitle:
+      "Canvas lưới chấm trực quan nối FORM SUBMIT -> LOGIC -> IF/ELSE kèm bảng kiểm tra an toàn luồng (LUỒNG AN TOÀN), cảnh báo bước tách rời & quá tải, Auto Fix thông minh, lịch sử phiên bản và minimap điều hướng realtime.",
+    image: "/imgs/domation-2026/flow-builder-checkin.jpg",
+    width: 1024,
+    height: 556,
+    metric: "Cảnh báo xung đột • Auto Fix",
+    highlights: [
+      "Phát hiện xung đột logic & bước mồ côi trước khi kích hoạt",
+      "Auto Fix thông minh, Thử lại lỗi/kẹt & Lịch sử phiên bản",
+      "Minimap toàn cảnh & bảng cấu trúc luồng trực quan"
+    ]
+  },
+  {
+    id: "flow-builder-multibranch",
+    badge: "03 • MULTI-BRANCH FLOW (31 BƯỚC)",
+    title: "Điều Phối Song Song Online / Offline Với Zalo ZNS",
+    subtitle:
+      "Kịch bản sự kiện 31 bước chạy song song hai nhánh Online (Zoom link) và Offline (QR Check-in), kết hợp WAIT DELAY, mẫu Zalo ZNS Template, nhánh điều kiện IF/ELSE, chỉ số chuyển đổi trực tiếp ngay trên thanh công cụ và minimap đầy đủ.",
+    image: "/imgs/domation-2026/flow-builder-multibranch.jpg",
+    width: 1024,
+    height: 699,
+    metric: "69 · 33% · 47% · 34",
+    highlights: [
+      "31 bước tự động song song Online Zoom & Offline QR Check-in",
+      "Tích hợp WAIT DELAY, Zalo ZNS Template & Email nhắc lịch",
+      "Hiển thị chỉ số chuyển đổi trực tiếp & minimap toàn trình"
+    ]
+  },
+  {
+    id: "flow-funnel-report",
+    badge: "04 • FLOW FUNNEL REPORT",
+    title: "Báo Cáo Chuyển Đổi, Phễu Drop-off & Enrollment Debugger",
+    subtitle:
+      "Tổng hợp KPI thực thi realtime (69 tham gia, 33% hoàn thành, 269 đã gửi, 46% mở, CTR 8.2%, lỗi 0.0%), biểu đồ hiệu suất mục tiêu, bộ lọc thứ tự luồng / drop-off cao / nhiều lỗi và công cụ Enrollment Debugger soi từng bản ghi.",
+    image: "/imgs/domation-2026/flow-funnel-report.jpg",
+    width: 1024,
+    height: 556,
+    metric: "269 gửi · 46% mở · CTR 8.2%",
+    highlights: [
+      "Hero KPI summary kèm xuất CSV, Thử chạy lại lỗi/kẹt & FLOW TEST",
+      "Phễu drop-off chi tiết 31 bước với thời gian chờ trung bình 7.2h",
+      "Enrollment Debugger lọc nhanh điểm nghẽn rơi rụng"
+    ]
+  },
+  {
+    id: "campaign-audience-analytics",
+    badge: "05 • AUDIENCE ANALYTICS DRAWER",
+    title: "Phân Tích & Làm Sạch Đối Tượng Chiến Dịch 1 Chạm",
+    subtitle:
+      "Đối soát tức thì số đã gửi (7,927) so với tệp hiện tại (8,245) để phát hiện +339 liên hệ mới hợp lệ, chẩn đoán lỗi gửi (331), sai định dạng (29), hủy/chặn (645), trùng email (35) cùng nút Dọn dẹp & Gửi tiếp cho người mới.",
+    image: "/imgs/domation-2026/campaign-audience-analytics.jpg",
+    width: 1024,
+    height: 558,
+    metric: "7,927 gửi · 8,245 hiện tại · +339",
+    highlights: [
+      "Phát hiện tức thì bounce, sai định dạng, unsub & trùng email",
+      "1-click Dọn dẹp danh sách & Gửi tiếp cho +339 người mới",
+      "Thống kê Dynamic Segment: Lead Form, Qualified & Won"
+    ]
+  }
+];
+
+export const DOMATION_2026_PLATFORM_PILLARS = [
+  { label: "Unified @dnd-kit", detail: "Email / Survey / Flow builders" },
+  { label: "Global Brand Color", detail: "Đồng bộ màu thương hiệu Email & Survey" },
+  { label: "EntityLink Drawers", detail: "Liên kết chéo hồ sơ đa phân hệ" },
+  { label: "⌘K Command Palette", detail: "Tìm nhanh & điều hướng bàn phím" },
+  { label: "Ctrl+. / ⌘. Scratchpad", detail: "Ghi chú nhanh (alias Alt+Shift+N)" },
+  { label: "VAT 8% / 10%", detail: "Máy tính thuế nhanh trong ERP" },
+  { label: "VN 2026 PDPL", detail: "Tuân thủ bảo vệ dữ liệu cá nhân" },
+  { label: "435/435 Tests • PWA", detail: "Light/Dark & ưu tiên di động" }
+];
+
 export const DOMATION_AUTO_FEATURES = [
+  { id: "email-2026", tab: "Email Editor Pro 2026", title: "Email Editor Pro — Gmail 102 KB & Kiểm Duyệt Nhanh", desc: "Kéo thả @dnd-kit Blocks/Bento, Global Brand Color Picker, đồng hồ 38.4/102 KB chống cắt Gmail, X-Ray grid và preview 600/480/375px.", src: "/imgs/domation-2026/email-editor.jpg" },
+  { id: "flow-checkin-2026", tab: "Flow Builder 2026", title: "Visual Flow Check-in & Cảnh Báo Xung Đột / Quá Tải", desc: "Canvas lưới chấm Form Submit -> Logic -> IF/ELSE, bảng cảnh báo xung đột, Auto Fix thông minh, lịch sử phiên bản và minimap.", src: "/imgs/domation-2026/flow-builder-checkin.jpg" },
+  { id: "flow-multibranch-2026", tab: "Flow 31 Bước Song Song", title: "Multi-branch Flow (31 Bước) Online / Offline & Zalo ZNS", desc: "Hai nhánh song song Online Zoom & Offline QR Check-in với WAIT DELAY, Zalo ZNS Template, chỉ số 69 · 33% · 47% · 34 và minimap.", src: "/imgs/domation-2026/flow-builder-multibranch.jpg" },
+  { id: "flow-funnel-2026", tab: "Phễu Chuyển Đổi Flow", title: "Báo Cáo Drop-off Funnel & Enrollment Debugger", desc: "Hero KPI (69 tham gia, 33% hoàn thành, 269 gửi, 46% mở, CTR 8.2%), biểu đồ mục tiêu và phân tích rơi rụng từng bước.", src: "/imgs/domation-2026/flow-funnel-report.jpg" },
+  { id: "audience-2026", tab: "Audience Hygiene 2026", title: "Campaign Audience Analytics & Dọn Dẹp 1 Chạm", desc: "Đối soát 7,927 đã gửi / 8,245 hiện tại (+339 mới), chẩn đoán lỗi gửi, sai định dạng, unsub, trùng email và phân khúc động.", src: "/imgs/domation-2026/campaign-audience-analytics.jpg" },
   { id: "home", tab: "Tổng quan Automation", title: "Bảng Điều Khiển Chiến Dịch & Tỷ Lệ Chuyển Đổi", desc: "Theo dõi lưu lượng email, Zalo ZNS, kịch bản tự động và tỷ lệ mở / click theo thời gian thực.", src: "/assets/domation/auto_home.webp" },
-  { id: "flow", tab: "Visual Flow Builder", title: "Trình Tạo Kịch Bản Kéo Thả Đa Nhánh (IF/ELSE)", desc: "Thiết kế phễu nuôi dưỡng tự động dựa trên hành vi mở mail, click link, xem trang giá hoặc trạng thái CRM.", src: "/assets/domation/auto_flow.webp" },
-  { id: "email", tab: "Email Design", title: "Thiết Kế Email Chuyên Nghiệp Kéo Thả", desc: "Thư viện template chuẩn Quiet Luxury & doanh nghiệp B2B/BĐS, tối ưu hiển thị trên mọi thiết bị.", src: "/assets/domation/auto_email.webp" },
   { id: "tracking", tab: "Web Tracking", title: "Gắn Pixel Tracking Hành Vi Khách Hàng Ẩn Danh", desc: "Ghi nhận chính xác từng lượt xem trang, thời gian ở lại và gắn nhãn tự động về hồ sơ khách hàng.", src: "/assets/domation/auto_tracking.webp" },
   { id: "ai-group", tab: "AI Phòng Ban", title: "Hệ Thống AI Agent Phân Quyền Từng Bộ Phận", desc: "Xây dựng các Trợ lý AI chuyên biệt cho Marketing, Sale, CSKH với bộ tài liệu tri thức nội bộ riêng.", src: "/assets/domation/auto_ai_group.webp" },
   { id: "chatbot", tab: "AI Chatbot 24/7", title: "Trợ Lý AI Tư Vấn Đa Kênh Zalo & Messenger", desc: "Tự động chào hỏi, trả lời thông số sản phẩm, bảng giá và đặt lịch hẹn khách hàng ngay trong khung chat.", src: "/assets/domation/auto_ai_chatbot.webp" },
   { id: "voucher", tab: "Voucher Hub", title: "Phát Hành & Kiểm Soát Mã Ưu Đãi Tự Động", desc: "Tạo hàng loạt mã giảm giá/booking duy nhất gắn với từng khách hàng và theo dõi tỷ lệ sử dụng.", src: "/assets/domation/auto_voucher.webp" },
   { id: "qr", tab: "QR Tracking", title: "Đo Lường Hiệu Quả Marketing Offline Qua QR Động", desc: "Theo dõi lượt quét từ Standee, Tờ gập, Hoarding công trình để gán nguồn khách hàng chính xác.", src: "/assets/domation/auto_qr.webp" },
-  { id: "survey", tab: "Survey Builder", title: "Khảo Sát Nhu Cầu & Chấm Điểm Lead Tự Động", desc: "Thu thập insight khách hàng, tự động phân nhóm (Segment) và kích hoạt chuỗi chăm sóc tương ứng.", src: "/assets/domation/auto_survey.webp" },
+  { id: "survey", tab: "Survey Builder", title: "Khảo Sát Nhu Cầu & Chấm Điểm Lead Tự Động", desc: "Kéo thả @dnd-kit kèm Global Brand Color Picker, thu thập insight, phân nhóm Segment và kích hoạt chuỗi chăm sóc tự động.", src: "/assets/domation/auto_survey.webp" },
 ];
 
 export const DOMATION_META_REPORT_IMAGES = [
@@ -1037,22 +1146,22 @@ export interface DomationModuleItem {
 export const DOMATION_ALL_MODULES: DomationModuleItem[] = [
   { id: "chia-data", name: "Hệ Thống Phân Bổ Data V2", tag: "Data Routing", desc: "Chia số Round-Robin qua ZaloBot dưới 5 giây cho Đại lý F1 & Sale cá nhân." },
   { id: "meta-capi", name: "Auto Bắn Meta CAPI", tag: "Ads Signal", desc: "Tự động bắn Qualified / Notlead / Booked về Facebook Dataset theo đánh giá Sale." },
-  { id: "campaigns", name: "Campaigns Đa Kênh", tag: "Email & ZNS", desc: "Điều phối chiến dịch Email & Zalo ZNS hàng loạt với tốc độ gửi tối ưu." },
-  { id: "automation", name: "Visual Automation Flow", tag: "Kịch bản", desc: "Xây dựng luồng chăm sóc rẽ nhánh theo hành vi mở link, gắn tag CRM." },
-  { id: "email-design", name: "Email Builder Kéo Thả", tag: "Template", desc: "Tạo email thẩm mỹ cao mà không cần viết HTML thủ công." },
+  { id: "campaigns", name: "Campaigns & Audience Hygiene", tag: "Email & ZNS", desc: "Đối soát tệp đã gửi vs hiện tại (+339 mới), chẩn đoán lỗi gửi/unsub/trùng và dọn dẹp 1 chạm." },
+  { id: "automation", name: "Visual Automation Flow 2026", tag: "Kịch bản", desc: "Nhánh song song Online/Offline + Zalo ZNS, cảnh báo xung đột/quá tải, minimap & drop-off funnel." },
+  { id: "email-design", name: "Email Editor Pro (@dnd-kit)", tag: "Template", desc: "Blocks/Bento kéo thả, Global Brand Color Picker, đồng hồ Gmail 102 KB & Kiểm duyệt nhanh." },
   { id: "ai-training", name: "AI Knowledge Training", tag: "RAG Vector", desc: "Huấn luyện AI từ PDF bảng giá, chính sách bán hàng và kịch bản tư vấn." },
   { id: "ai-space", name: "AI Space Đa Phòng Ban", tag: "Trợ lý AI", desc: "Không gian AI riêng biệt cho Marketing, Sale, Học vụ và Ban Giám Đốc." },
   { id: "voucher-hub", name: "Voucher Hub Real-Time", tag: "Khuyến mãi", desc: "Phát hành mã ưu đãi duy nhất gắn với từng Lead để kích thích chốt cọc." },
-  { id: "survey-builder", name: "Survey Builder & Lead Score", tag: "Khảo sát", desc: "Thu thập nhu cầu tài chính và tự động cộng/trừ điểm tiềm năng." },
+  { id: "survey-builder", name: "Survey Builder (@dnd-kit)", tag: "Khảo sát", desc: "Đồng bộ Global Brand Color Picker, thu thập nhu cầu và tự động cộng/trừ điểm tiềm năng." },
   { id: "qr-tracking", name: "QR Code Offline Tracking", tag: "O2O Bridge", desc: "Gắn QR thông minh lên Standee, Tờ gập, Phướn để đo lượng quét về Web." },
   { id: "zalo-connect", name: "Zalo OA & ZaloBot Connect", tag: "Nhắn tin", desc: "Tích hợp ZNS, cảnh báo đơn mới và phân công chăm sóc tự động trên Zalo." },
   { id: "meta-api", name: "Meta Ads API Reporting", tag: "Dashboard", desc: "Kéo dữ liệu quảng cáo trực tiếp từ Graph API phục vụ báo cáo minh bạch." },
   { id: "web-tracking", name: "Website Behavior Tracking", tag: "Pixel", desc: "Ghi nhận hành trình người dùng xem căn hộ, bảng giá, sơ đồ 3D." },
-  { id: "audiences", name: "Smart Audience Segments", tag: "Tệp khách", desc: "Phân loại tệp khách tự động theo hành vi, nguồn Ads và lịch sử mua." },
-  { id: "analytics", name: "Executive BI Analytics", tag: "Phân tích", desc: "Báo cáo tổng thể từ Spend -> Lead -> Thiện chí -> Booking -> Doanh thu." },
+  { id: "audiences", name: "Smart Audience Segments", tag: "Tệp khách", desc: "Phân khúc động (Lead Form, Qualified, Won) kết hợp vệ sinh tệp lỗi/sai định dạng 1 chạm." },
+  { id: "analytics", name: "Executive BI & Funnel Debugger", tag: "Phân tích", desc: "Báo cáo Spend -> Lead -> Drop-off từng bước kèm Enrollment Debugger & xuất CSV realtime." },
   { id: "api-triggers", name: "Webhook & API Triggers", tag: "Kết nối", desc: "Mở cổng Webhook kết nối mượt mà Google Sheets, WordPress, Pancake, Kiốt." },
   { id: "web-design", name: "Thiết Kế Web & 3D Landing", tag: "Production", desc: "Xây dựng website thương hiệu Quiet Luxury, tối ưu Core Web Vitals & SEO." },
-  { id: "erp-suite", name: "DOMATION ERP 5.0 Suite", tag: "Vận hành", desc: "12 phân hệ quản trị hợp đồng, chấm công GPS AI Selfie & tính lương tự động." }
+  { id: "erp-suite", name: "DOMATION ERP 5.0 Suite", tag: "Vận hành", desc: "EntityLink drawers, ⌘K Palette, Ctrl+./⌘. Scratchpad, VAT 8%/10%, VN 2026 PDPL, 435/435 tests & PWA." }
 ];
 
 export interface DomationClientSite {
