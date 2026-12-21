@@ -43,6 +43,7 @@ export interface RetrievedSource {
   url: string | null;
   urlLabel: string | null;
   image: string | null;
+  snippet?: string;
 }
 
 interface CachedAnswerEntry {
@@ -670,21 +671,39 @@ function sendJsonError(
   sendJson(res, status, { error }, extraHeaders);
 }
 
+const REFUSAL_ANSWER_RE =
+  /(chưa có tài liệu|chưa có thông tin|không có tài liệu|không có thông tin|không có trong tài liệu|không có sản phẩm|không cung cấp|chưa cung cấp|không bán|chưa bán|chưa triển khai|không triển khai|không phát triển|chưa hỗ trợ (?:mảng|lĩnh vực|phần mềm|tính năng|dịch vụ) này|ngoài phạm vi|không thuộc (?:phạm vi|lĩnh vực)|don'?t have (?:information|documentation|data)|do not (?:offer|sell|provide)|no (?:information|documentation) available|outside (?:the |my )?scope)/i;
+
+const HYBRID_STOPWORDS = new Set([
+  'cua', 'la', 'gi', 'co', 'khong', 'nhung', 'nao', 'the', 'cho', 'voi', 'cac', 'mot', 'nhu',
+  'ban', 'minh', 'toi', 'anh', 'em', 'nay', 'kia', 'khi', 'hay', 'hoac', 'duoc', 'trong', 've',
+  'phan', 'mem', 'he', 'thong', 'cong', 'cu', 'domation', 'turnio', 'phuc', 'and', 'for', 'with',
+  'what', 'does', 'have', 'about', 'that', 'this',
+]);
+
 function streamStaticSseAnswer(
   res: ServerResponse,
   sources: RetrievedSource[],
   topScore: number,
-  text: string
+  text: string,
+  meta?: { latencyMs?: number; cached?: boolean }
 ): void {
+  const isRefusal = REFUSAL_ANSWER_RE.test(text);
+  const safeSources = isRefusal ? [] : sources;
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
 
-  writeSseEvent(res, 'sources', { sources, topScore });
+  writeSseEvent(res, 'sources', { sources: safeSources, topScore: isRefusal ? 0 : topScore });
   writeSseEvent(res, 'delta', { text: scrubSecrets(text) });
-  writeSseEvent(res, 'done', { ok: true });
+  writeSseEvent(res, 'done', {
+    ok: true,
+    latencyMs: meta?.latencyMs ?? 8,
+    grounded: !isRefusal && safeSources.length > 0,
+    cached: Boolean(meta?.cached),
+  });
   res.end();
 }
 
@@ -725,9 +744,9 @@ export async function handleRagChatHttp(
 
   let parsedUrl: URL;
   try {
-    parsedUrl = new URL(req.url || '/', 'https://turnio.vercel.app');
+    parsedUrl = new URL(req.url || '/', 'https://turnio-port.vercel.app');
   } catch {
-    parsedUrl = new URL('/', 'https://turnio.vercel.app');
+    parsedUrl = new URL('/', 'https://turnio-port.vercel.app');
   }
 
   const clientIp = getClientIp(req);
@@ -877,7 +896,7 @@ export async function handleRagChatHttp(
 
     // Prompt injection & key-exfiltration short-circuit (0 Gemini spend!)
     if (isPromptInjectionAttempt(currentTurn.content)) {
-      streamStaticSseAnswer(res, [], 0, getInjectionRefusalMessage());
+      streamStaticSseAnswer(res, [], 0, getInjectionRefusalMessage(), { latencyMs: 5, cached: false });
       return;
     }
 
@@ -888,7 +907,7 @@ export async function handleRagChatHttp(
     const dupCheck = recordDuplicatePromptAndCheck(clientIp, normalizedPrompt);
     if (dupCheck.blocked) {
       if (dupCheck.hasCachedCheck && cached) {
-        streamStaticSseAnswer(res, cached.sources, cached.topScore, cached.text);
+        streamStaticSseAnswer(res, cached.sources, cached.topScore, cached.text, { latencyMs: 6, cached: true });
         return;
       }
       sendJsonError(res, 429, RATE_LIMIT_ERROR, { 'Retry-After': '15' });
@@ -896,7 +915,7 @@ export async function handleRagChatHttp(
     }
 
     if (cached) {
-      streamStaticSseAnswer(res, cached.sources, cached.topScore, cached.text);
+      streamStaticSseAnswer(res, cached.sources, cached.topScore, cached.text, { latencyMs: 6, cached: true });
       return;
     }
 
@@ -914,6 +933,7 @@ export async function handleRagChatHttp(
       return;
     }
 
+    const reqStartMs = Date.now();
     const ragIndex = loadRagIndex();
     const ai = new GoogleGenAI({ apiKey: resolvedKey });
 
@@ -938,11 +958,30 @@ export async function handleRagChatHttp(
     }
     const queryVector = normalizeL2(queryValues);
 
+    // Hybrid Search: 768-dim Cosine Vector + Vietnamese-folded Keyword/Title Re-ranking
+    const queryTerms = Array.from(
+      new Set(
+        normalizeForCheck(currentTurn.content)
+          .split(/[^a-z0-9]+/)
+          .filter((w) => w.length >= 2 && !HYBRID_STOPWORDS.has(w))
+      )
+    );
+
     const ranked = ragIndex.chunks
-      .map((chunk) => ({
-        chunk,
-        score: dotProduct(queryVector, chunk.vector),
-      }))
+      .map((chunk) => {
+        const vecScore = dotProduct(queryVector, chunk.vector);
+        if (queryTerms.length === 0) return { chunk, score: vecScore };
+        const foldedTitle = normalizeForCheck(chunk.title);
+        const foldedBody = normalizeForCheck(chunk.content);
+        let titleHits = 0;
+        let bodyHits = 0;
+        for (const term of queryTerms) {
+          if (foldedTitle.includes(term)) titleHits += 1;
+          else if (foldedBody.includes(term)) bodyHits += 1;
+        }
+        const kwBoost = Math.min(0.08, titleHits * 0.03 + bodyHits * 0.012);
+        return { chunk, score: Math.min(0.99, vecScore + kwBoost) };
+      })
       .sort((a, b) => b.score - a.score)
       .slice(0, TOP_K);
 
@@ -954,6 +993,7 @@ export async function handleRagChatHttp(
       const dedupeKey = `${item.chunk.title}|${item.chunk.url || ''}|${item.chunk.image || ''}`;
       if (seenSourceKeys.has(dedupeKey)) continue;
       seenSourceKeys.add(dedupeKey);
+      const rawSnippet = item.chunk.content.replace(/\s+/g, ' ').trim();
       sources.push({
         id: item.chunk.id,
         category: item.chunk.category,
@@ -963,6 +1003,7 @@ export async function handleRagChatHttp(
         url: item.chunk.url,
         urlLabel: item.chunk.urlLabel,
         image: item.chunk.image,
+        snippet: rawSnippet.length > 260 ? `${rawSnippet.slice(0, 257).trimEnd()}...` : rawSnippet,
       });
       if (sources.length >= 3) break;
     }
@@ -1053,17 +1094,27 @@ Trả lời tự nhiên như người thật, đúng trọng tâm cái người 
       }
     }
 
+    const isRefusalAnswer = REFUSAL_ANSWER_RE.test(collectedText);
+    const finalSources = isRefusalAnswer ? [] : sources;
+    if (isRefusalAnswer && sources.length > 0 && !res.writableEnded && !res.destroyed) {
+      writeSseEvent(res, 'sources_clear', { reason: 'out_of_scope' });
+    }
+
     if (messages.length === 1 && collectedText.trim().length >= 24) {
       setCachedAnswer(cacheKey, {
-        sources,
-        topScore,
+        sources: finalSources,
+        topScore: isRefusalAnswer ? 0 : topScore,
         text: collectedText,
         expiresAt: Date.now() + ANSWER_CACHE_TTL_MS,
       });
     }
 
     if (!res.writableEnded && !res.destroyed) {
-      writeSseEvent(res, 'done', { ok: true });
+      writeSseEvent(res, 'done', {
+        ok: true,
+        latencyMs: Date.now() - reqStartMs,
+        grounded: !isRefusalAnswer && finalSources.length > 0,
+      });
       res.end();
     }
   } catch (err) {

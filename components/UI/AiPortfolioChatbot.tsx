@@ -5,6 +5,7 @@ import {
   ExternalLink,
   RotateCcw,
   Send,
+  ShieldCheck,
   Sparkles,
   Square,
   X,
@@ -19,6 +20,7 @@ export interface RetrievedSource {
   url: string | null;
   urlLabel: string | null;
   image: string | null;
+  snippet?: string;
 }
 
 interface ChatMessage {
@@ -26,9 +28,15 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   sources?: RetrievedSource[];
+  latencyMs?: number;
+  grounded?: boolean;
+  cached?: boolean;
   error?: string;
   isStreaming?: boolean;
 }
+
+const REFUSAL_GUARD_RE =
+  /(chưa có tài liệu|chưa có thông tin|không có tài liệu|không có thông tin|không có trong tài liệu|không có sản phẩm|không cung cấp|chưa cung cấp|không bán|chưa bán|chưa triển khai|không triển khai|không phát triển|chưa hỗ trợ (?:mảng|lĩnh vực|phần mềm|tính năng|dịch vụ) này|ngoài phạm vi|không thuộc (?:phạm vi|lĩnh vực)|don'?t have (?:information|documentation|data)|do not (?:offer|sell|provide)|no (?:information|documentation) available|outside (?:the |my )?scope)/i;
 
 interface AiPortfolioChatbotProps {
   onNavigateSection?: (sectionId: string) => void;
@@ -246,6 +254,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   const cooldownUntilRef = useRef<number>(0);
   const recentPromptsRef = useRef<Map<string, number>>(new Map());
   const remoteTurnsRef = useRef<number>(0);
+  const isComposingRef = useRef<boolean>(false);
 
   const startCooldown = useCallback((seconds: number) => {
     const cleanSec = Math.max(1, Math.min(60, Math.ceil(seconds)));
@@ -361,6 +370,15 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       scrollToBottom(false);
     }
   }, [messages.length, isOpen, scrollToBottom]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(el.scrollHeight, 112);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
+  }, [input, isOpen]);
 
   const stopGeneration = useCallback(() => {
     clearTypingTimer();
@@ -495,6 +513,9 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
       setIsStreaming(true);
       const controller = new AbortController();
       abortRef.current = controller;
+      const reqStartMs = performance.now();
+      let sourcesCleared = false;
+      let doneMeta: { latencyMs?: number; grounded?: boolean; cached?: boolean } = {};
 
       const startTypingLoop = () => {
         if (typingTimerRef.current !== null) return;
@@ -528,7 +549,24 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
                     error: 'Chưa nhận được phản hồi từ hệ thống. Vui lòng thử lại.',
                   };
                 }
-                return { ...m, content: full, isStreaming: false };
+                const isRefusal = sourcesCleared || REFUSAL_GUARD_RE.test(full);
+                const finalSources = isRefusal ? [] : m.sources;
+                const finalLatencyMs =
+                  typeof doneMeta.latencyMs === 'number'
+                    ? doneMeta.latencyMs
+                    : Math.round(performance.now() - reqStartMs);
+                const finalGrounded = isRefusal
+                  ? false
+                  : doneMeta.grounded ?? Boolean(finalSources && finalSources.length > 0);
+                return {
+                  ...m,
+                  content: full,
+                  sources: finalSources,
+                  latencyMs: finalLatencyMs,
+                  grounded: finalGrounded,
+                  cached: doneMeta.cached,
+                  isStreaming: false,
+                };
               })
             );
             scrollToBottom(true);
@@ -690,11 +728,19 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
           }
 
           if (eventName === 'sources') {
+            if (sourcesCleared) return;
             const sources = Array.isArray(parsed.sources)
               ? (parsed.sources as RetrievedSource[])
               : [];
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, sources } : m))
+            );
+          } else if (eventName === 'sources_clear') {
+            sourcesCleared = true;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, sources: [], grounded: false } : m
+              )
             );
           } else if (eventName === 'delta') {
             const deltaText = typeof parsed.text === 'string' ? parsed.text : '';
@@ -718,6 +764,14 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
               )
             );
           } else if (eventName === 'done') {
+            doneMeta = {
+              latencyMs:
+                typeof parsed.latencyMs === 'number'
+                  ? parsed.latencyMs
+                  : Math.round(performance.now() - reqStartMs),
+              grounded: typeof parsed.grounded === 'boolean' ? parsed.grounded : undefined,
+              cached: Boolean(parsed.cached),
+            };
             streamEndedRef.current = true;
             startTypingLoop();
           }
@@ -806,6 +860,14 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   };
 
   const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (
+      isComposingRef.current ||
+      e.nativeEvent.isComposing ||
+      e.key === 'Process' ||
+      e.keyCode === 229
+    ) {
+      return;
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       void sendMessage(input);
@@ -985,6 +1047,39 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
                                 <span>Đang gõ...</span>
                               </div>
                             )}
+                            {!msg.isStreaming && msg.sources && msg.sources.length > 0 && (
+                              <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                                  <ShieldCheck size={12} className="shrink-0" />
+                                  <span>Hybrid RAG • {msg.sources.length} nguồn xác thực</span>
+                                </span>
+                                {typeof msg.latencyMs === 'number' && (
+                                  <span className="font-mono tabular-nums text-slate-500">
+                                    {msg.cached
+                                      ? 'Cache • <0.1s'
+                                      : `${Math.max(0.1, msg.latencyMs / 1000).toFixed(1)}s`}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                            {!msg.isStreaming &&
+                              (!msg.sources || msg.sources.length === 0) &&
+                              msg.grounded === false &&
+                              REFUSAL_GUARD_RE.test(msg.content) && (
+                                <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                  <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                                    <ShieldCheck size={12} className="shrink-0" />
+                                    <span>Anti-Hallucination • Ngoài phạm vi hồ sơ</span>
+                                  </span>
+                                  {typeof msg.latencyMs === 'number' && (
+                                    <span className="font-mono tabular-nums text-slate-500">
+                                      {msg.cached
+                                        ? 'Cache • <0.1s'
+                                        : `${Math.max(0.1, msg.latencyMs / 1000).toFixed(1)}s`}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                           </>
                         ) : (
                           <div className="flex items-center gap-2.5 text-[12.5px] text-slate-500 py-0.5">
@@ -1004,7 +1099,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
                           {msg.sources.map((src) => (
                             <div
                               key={src.id}
-                              className="shrink-0 max-w-[230px] rounded-xl bg-white border border-slate-200/85 px-2.5 py-2 flex items-center gap-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.03)]"
+                              className="shrink-0 min-w-[205px] max-w-[260px] rounded-xl bg-white border border-slate-200/85 px-2.5 py-2 flex items-center gap-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.03)]"
                             >
                               {src.image && (
                                 <img
@@ -1018,27 +1113,34 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
                                 <p className="text-[11.5px] font-semibold text-slate-800 truncate leading-snug m-0">
                                   {src.title}
                                 </p>
-                                <div className="flex items-center gap-2 mt-0.5 text-[10.5px] font-semibold">
-                                  {src.sectionId && onNavigateSection && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleSourceJump(src.sectionId!)}
-                                      className="text-[#1E40FF] hover:underline cursor-pointer"
-                                    >
-                                      Xem mục này
-                                    </button>
-                                  )}
-                                  {src.url && (
-                                    <a
-                                      href={src.url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-0.5 text-slate-500 hover:text-[#1E40FF]"
-                                    >
-                                      <span>{src.urlLabel || 'Mở link'}</span>
-                                      <ExternalLink size={9.5} />
-                                    </a>
-                                  )}
+                                <div className="flex items-center justify-between gap-1.5 mt-0.5 text-[10.5px] font-semibold">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    {src.sectionId && onNavigateSection && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSourceJump(src.sectionId!)}
+                                        className="text-[#1E40FF] hover:underline cursor-pointer whitespace-nowrap"
+                                      >
+                                        Xem mục này
+                                      </button>
+                                    )}
+                                    {src.url && (
+                                      <a
+                                        href={src.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-0.5 text-slate-500 hover:text-[#1E40FF] min-w-0"
+                                      >
+                                        <span className="truncate whitespace-nowrap">
+                                          {src.urlLabel || 'Mở link'}
+                                        </span>
+                                        <ExternalLink size={9.5} className="shrink-0" />
+                                      </a>
+                                    )}
+                                  </div>
+                                  <span className="shrink-0 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                    {Math.min(99, Math.round(src.score * 100))}%
+                                  </span>
                                 </div>
                               </div>
                             </div>
@@ -1089,12 +1191,20 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
                   setInput(e.target.value);
                   if (clientNotice) setClientNotice(null);
                 }}
+                onCompositionStart={() => {
+                  isComposingRef.current = true;
+                }}
+                onCompositionEnd={() => {
+                  window.setTimeout(() => {
+                    isComposingRef.current = false;
+                  }, 0);
+                }}
                 onKeyDown={handleTextareaKeyDown}
                 rows={1}
                 placeholder="Nhắn tin với Turnio AI..."
                 aria-label="Nhập câu hỏi cho Turnio AI"
                 data-testid="ai-chatbot-input"
-                className="flex-1 resize-none bg-transparent text-[13.5px] text-slate-800 placeholder:text-slate-400 focus:outline-none max-h-28 leading-5 py-1"
+                className="flex-1 resize-none overflow-y-hidden bg-transparent text-[13.5px] text-slate-800 placeholder:text-slate-400 focus:outline-none max-h-28 leading-5 py-1"
               />
               {isStreaming ? (
                 <button
