@@ -243,6 +243,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const tokenAbortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
@@ -263,11 +264,15 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
   }, []);
 
   const ensureChatToken = useCallback(
-    async (forceRefresh = false, endpointUrl = '/api/chat'): Promise<string | null> => {
+    async (forceRefresh = false, endpointUrl = 'https://data.domation.net/api/turnio-chat'): Promise<string | null> => {
       const cached = chatTokensRef.current.get(endpointUrl);
       if (!forceRefresh && cached && Date.now() < cached.expiresAt - 60_000) {
         return cached.token;
       }
+      tokenAbortRef.current?.abort();
+      const controller = new AbortController();
+      tokenAbortRef.current = controller;
+      const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
       try {
         const resp = await fetch(`${endpointUrl}?session=1`, {
           method: 'GET',
@@ -276,6 +281,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
             'X-Requested-With': 'turnio-web-chat',
           },
           credentials: endpointUrl.startsWith('/') ? 'same-origin' : 'omit',
+          signal: controller.signal,
         });
         if (!resp.ok) return null;
         const data = (await resp.json()) as { token?: unknown; expiresInMs?: unknown };
@@ -291,6 +297,11 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
         return data.token;
       } catch {
         return null;
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (tokenAbortRef.current === controller) {
+          tokenAbortRef.current = null;
+        }
       }
     },
     []
@@ -327,7 +338,12 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    void ensureChatToken(false, '/api/chat');
+    const prewarmUrl =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? '/api/chat'
+        : 'https://data.domation.net/api/turnio-chat';
+    void ensureChatToken(false, prewarmUrl);
   }, [isOpen, ensureChatToken]);
 
   useEffect(() => {
@@ -353,6 +369,7 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
     return () => {
       clearTypingTimer();
       abortRef.current?.abort();
+      tokenAbortRef.current?.abort();
     };
   }, [clearTypingTimer]);
 
@@ -578,18 +595,18 @@ export const AiPortfolioChatbot: React.FC<AiPortfolioChatbotProps> = ({
         remoteTurnsRef.current += 1;
         startCooldown(2);
 
-        const endpoints: Array<{ url: string; credentials: RequestCredentials }> = [
-          { url: '/api/chat', credentials: 'same-origin' },
-        ];
-        if (
+        const isLocalDev =
           typeof window !== 'undefined' &&
-          window.location.origin !== 'https://data.domation.net'
-        ) {
-          endpoints.push({
-            url: 'https://data.domation.net/api/turnio-chat',
-            credentials: 'omit',
-          });
-        }
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        const endpoints: Array<{ url: string; credentials: RequestCredentials }> = isLocalDev
+          ? [{ url: '/api/chat', credentials: 'same-origin' }]
+          : [
+              {
+                url: 'https://data.domation.net/api/turnio-chat',
+                credentials: 'omit',
+              },
+              { url: '/api/chat', credentials: 'same-origin' },
+            ];
 
         const postChat = async (
           ep: { url: string; credentials: RequestCredentials },
