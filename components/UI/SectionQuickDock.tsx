@@ -6,6 +6,7 @@ const DOCK_CHAPTERS = [
   { id: 'hero', label: 'Trang Chủ' },
   { id: 'experience', label: 'Kinh Nghiệm' },
   { id: 'inkica-pod', label: 'INKICA AI' },
+  { id: 'ai-marketing', label: 'Marketing AI' },
   { id: 'real-estate', label: 'EcoLife 3D' },
   { id: 'domation-data', label: 'Chia Data 4s' },
   { id: 'erp-showcase', label: 'ERP 5.0' },

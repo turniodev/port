@@ -18,6 +18,7 @@ const ContactConsultModal = React.lazy(() => import('./components/UI/ContactCons
 const Experience = React.lazy(() => import('./components/Sections/Experience'));
 const SkillsMatrix = React.lazy(() => import('./components/Sections/SkillsMatrix'));
 const InkicaPodShowcase = React.lazy(() => import('./components/Sections/InkicaPodShowcase'));
+const AiMarketingDepartment = React.lazy(() => import('./components/Sections/AiMarketingDepartment'));
 const RealEstateShowcase = React.lazy(() => import('./components/Sections/RealEstateShowcase'));
 const TheBridge = React.lazy(() => import('./components/Sections/TheBridge'));
 const DomationDataShowcase = React.lazy(() => import('./components/Sections/DomationDataShowcase'));
@@ -364,6 +365,10 @@ export default function App() {
 
           <SectionShell eager forceHydrate={forceHydrateAll}>
             <InkicaPodShowcase />
+          </SectionShell>
+
+          <SectionShell forceHydrate={forceHydrateAll}>
+            <AiMarketingDepartment />
           </SectionShell>
 
           <SectionShell forceHydrate={forceHydrateAll}>
