@@ -67,8 +67,8 @@ const AiMarketingDepartment: React.FC = () => {
             <span>Phòng Marketing AI</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-extrabold text-slate-900 leading-[1.35] mb-3">
-            Cả một phòng marketing AI,{' '}
-            <span className="font-editorial text-gradient-inkica">bạn chỉ cần duyệt</span>
+            Cả một công ty AI{' '}
+            <span className="font-editorial text-gradient-inkica">hoạt động 24/7</span>
           </h2>
           <p className="text-base text-slate-600 leading-relaxed">
             17 nhân sự AI thuộc 6 phòng ban tự tìm xu hướng, viết bài, kiểm tra chéo rồi trình bạn quyết định.
